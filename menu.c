@@ -9,13 +9,12 @@
 #include "victoire.h"
 #include "mode_IA.h"
 #include <string.h>
+#include <unistd.h>
 
 void help_and_rules(void)
 {
-    printf("\n");
-    printf(GRAS CYAN "╔══════════════════════════════════════════════╗" RESET "\n");
-    printf(GRAS CYAN "║" RESET GRAS BLANC_CLAIR "               MORPION : AIDE                 " RESET GRAS CYAN "║" RESET "\n");
-    printf(GRAS CYAN "╚══════════════════════════════════════════════╝" RESET "\n\n");
+    printf(EFFACER_ECRAN EFFACER_HISTORIQUE "\n");
+    afficher_logo("AIDE");
 
     /* ---------- Aide ---------- */
     printf(GRAS JAUNE "  [ AIDE ]" RESET "\n");
@@ -38,7 +37,7 @@ void help_and_rules(void)
     printf("  " CYAN_CLAIR "5." RESET " Si la grille est pleine sans alignement : " GRAS JAUNE_CLAIR "match nul" RESET ".\n\n");
 
     printf(FAIBLE GRIS "  ────────────────────────────────────────────" RESET "\n");
-    printf(ITALIQUE GRIS "  Bonne partie !" RESET "\n\n");
+    afficher_message_compte_a_rebours(ITALIQUE GRIS "  Bonne partie !" RESET, 60);
 }
 
 /* Affiche le menu principal et gère les choix de l'utilisateur */
@@ -46,7 +45,6 @@ void afficher_menu(void)
 {
     int choix = 0;
     const char *message =
-        "\n" GRAS CYAN "╔══════════════════════════════════════════════╗" RESET "\n" GRAS CYAN "║" RESET GRAS BLANC_CLAIR "                   MORPION                    " RESET GRAS CYAN "║" RESET "\n" GRAS CYAN "╚══════════════════════════════════════════════╝" RESET "\n\n"
         "  " GRAS CYAN "1." RESET " Nouvelle partie\n"
         "  " GRAS CYAN "2." RESET " Charger une partie sauvegardée\n"
         "  " GRAS CYAN "3." RESET " Re-visualiser une partie terminée\n"
@@ -57,11 +55,14 @@ void afficher_menu(void)
 
     while (choix != 7)
     {
+        printf(EFFACER_ECRAN EFFACER_HISTORIQUE "\n");
+        afficher_logo("");
+
         if (!lire_int(message, &choix)) // Lire le choix de l'utilisateur
         {
             if (feof(stdin)) // Fin d'entree, ctrl+D ou ctrl+Z
                 break;
-            printf(ROUGE "\nChoix invalide. Veuillez réessayer.\n" RESET);
+            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer.\n" RESET, 2);
             choix = 0;
             continue;
         }
@@ -70,7 +71,9 @@ void afficher_menu(void)
         {
         case 1:
         {
-            printf("Démarrage d'une nouvelle partie...\n");
+            printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+            afficher_logo("Nouvelle partie");
+
             /* Le joueur choisit entre le mode deux joueurs et le mode IA. */
             int mode_choisi = 0;
             printf("  " GRAS CYAN "1." RESET " Deux joueurs\n");
@@ -115,7 +118,8 @@ void afficher_menu(void)
         }
         case 2:
         {
-            printf("Chargement d'une partie sauvegardée...\n");
+            printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+            afficher_logo("Chargement dernière partie");
             Partie p;
             int r = charger_partie(NULL, &p);
 
@@ -125,7 +129,7 @@ void afficher_menu(void)
                 printf(ROUGE "Sauvegarde illisible ou corrompue.\n" RESET);
             else
             {
-                afficher_grille();
+                afficher_grille_sans_clear();
                 if (p.etat == 3)
                 {
                     if (strcmp(p.mode, "ordi") == 0)
@@ -156,7 +160,7 @@ void afficher_menu(void)
             quitter_jeu();
             break;
         default:
-            printf(ROUGE "\nChoix invalide. Veuillez réessayer.\n\n" RESET);
+            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer.\n" RESET, 2);
             break;
         }
     }
