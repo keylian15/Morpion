@@ -3,6 +3,7 @@
 #include "grille.h"
 #include "jeu.h"
 #include "couleurs.h"
+#include "utils.h"
 
 char grille[TAILLE_GRILLE][TAILLE_GRILLE];
 /* Initialise la grille de morpion avec des espaces vides. */
@@ -23,7 +24,8 @@ void afficher_grille(void)
 {
     int ligne;
 
-    printf(EFFACER_ECRAN EFFACER_HISTORIQUE"\n");
+    printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+    afficher_logo("");
     for (ligne = 0; ligne < TAILLE_GRILLE; ligne++)
     {
         printf(" %c | %c | %c \n",

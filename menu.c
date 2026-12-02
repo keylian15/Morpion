@@ -13,10 +13,8 @@
 
 void help_and_rules(void)
 {
-    printf(EFFACER_ECRAN EFFACER_HISTORIQUE"\n");
-    printf(GRAS CYAN "╔══════════════════════════════════════════════╗" RESET "\n");
-    printf(GRAS CYAN "║" RESET GRAS BLANC_CLAIR "               MORPION : AIDE                 " RESET GRAS CYAN "║" RESET "\n");
-    printf(GRAS CYAN "╚══════════════════════════════════════════════╝" RESET "\n\n");
+    printf(EFFACER_ECRAN EFFACER_HISTORIQUE "\n");
+    afficher_logo("AIDE");
 
     /* ---------- Aide ---------- */
     printf(GRAS JAUNE "  [ AIDE ]" RESET "\n");
@@ -47,8 +45,6 @@ void afficher_menu(void)
 {
     int choix = 0;
     const char *message =
-        EFFACER_ECRAN
-        "\n" GRAS CYAN "╔══════════════════════════════════════════════╗" RESET "\n" GRAS CYAN "║" RESET GRAS BLANC_CLAIR "                   MORPION                    " RESET GRAS CYAN "║" RESET "\n" GRAS CYAN "╚══════════════════════════════════════════════╝" RESET "\n\n"
         "  " GRAS CYAN "1." RESET " Nouvelle partie\n"
         "  " GRAS CYAN "2." RESET " Charger une partie sauvegardée\n"
         "  " GRAS CYAN "3." RESET " Re-visualiser une partie terminée\n"
@@ -59,6 +55,9 @@ void afficher_menu(void)
 
     while (choix != 7)
     {
+        printf(EFFACER_ECRAN EFFACER_HISTORIQUE "\n");
+        afficher_logo("");
+
         if (!lire_int(message, &choix)) // Lire le choix de l'utilisateur
         {
             if (feof(stdin)) // Fin d'entree, ctrl+D ou ctrl+Z
@@ -72,7 +71,9 @@ void afficher_menu(void)
         {
         case 1:
         {
-            printf(EFFACER_ECRAN EFFACER_HISTORIQUE"\nDémarrage d'une nouvelle partie...\n");
+            printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+            afficher_logo("Nouvelle partie");
+
             /* Le joueur choisit entre le mode deux joueurs et le mode IA. */
             int mode_choisi = 0;
             printf("  " GRAS CYAN "1." RESET " Deux joueurs\n");
@@ -117,7 +118,8 @@ void afficher_menu(void)
         }
         case 2:
         {
-            printf(EFFACER_ECRAN EFFACER_HISTORIQUE"Chargement de la dernière partie sauvegardée...\n");
+            printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+            afficher_logo("Chargement dernière partie");
             Partie p;
             int r = charger_partie(NULL, &p);
 
