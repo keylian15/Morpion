@@ -13,7 +13,7 @@
 
 void help_and_rules(void)
 {
-    printf(EFFACER_ECRAN "\n");
+    printf(EFFACER_ECRAN EFFACER_HISTORIQUE"\n");
     printf(GRAS CYAN "╔══════════════════════════════════════════════╗" RESET "\n");
     printf(GRAS CYAN "║" RESET GRAS BLANC_CLAIR "               MORPION : AIDE                 " RESET GRAS CYAN "║" RESET "\n");
     printf(GRAS CYAN "╚══════════════════════════════════════════════╝" RESET "\n\n");
@@ -72,7 +72,7 @@ void afficher_menu(void)
         {
         case 1:
         {
-            printf(EFFACER_ECRAN "\nDémarrage d'une nouvelle partie...\n");
+            printf(EFFACER_ECRAN EFFACER_HISTORIQUE"\nDémarrage d'une nouvelle partie...\n");
             /* Le joueur choisit entre le mode deux joueurs et le mode IA. */
             int mode_choisi = 0;
             printf("  " GRAS CYAN "1." RESET " Deux joueurs\n");
@@ -117,7 +117,7 @@ void afficher_menu(void)
         }
         case 2:
         {
-            printf(EFFACER_ECRAN "Chargement de la dernière partie sauvegardée...\n");
+            printf(EFFACER_ECRAN EFFACER_HISTORIQUE"Chargement de la dernière partie sauvegardée...\n");
             Partie p;
             int r = charger_partie(NULL, &p);
 

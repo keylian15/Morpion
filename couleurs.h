@@ -73,7 +73,7 @@
 #define FOND_RGB(r, g, b) "\033[48;2;" #r ";" #g ";" #b "m"
 
 /* ---------- Contrôle du curseur / écran ---------- */
-#define EFFACER_ECRAN "\033[2J\033[H" /* efface tout + curseur en haut à gauche */
+#define EFFACER_ECRAN EFFACER_HISTORIQUE"\033[2J\033[H" /* efface tout + curseur en haut à gauche */
 #define EFFACER_LIGNE "\033[2K\r"
 #define EFFACER_HISTORIQUE "\033[3J"
 #define CURSEUR_CACHE "\033[?25l"

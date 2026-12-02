@@ -23,7 +23,7 @@ void afficher_grille(void)
 {
     int ligne;
 
-    printf(EFFACER_ECRAN "\n");
+    printf(EFFACER_ECRAN EFFACER_HISTORIQUE"\n");
     for (ligne = 0; ligne < TAILLE_GRILLE; ligne++)
     {
         printf(" %c | %c | %c \n",
