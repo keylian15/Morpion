@@ -3,6 +3,9 @@
 #endif
 
 #include <stdio.h>
+#include "couleurs.h"
+#include <unistd.h>
+#include <conio.h>   /* _kbhit, _getch */
 
 // ========== Fonctions utilitaires ==========
 
@@ -47,4 +50,40 @@ void init_console(void)
     if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode))
         SetConsoleMode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING); /* couleurs ANSI */
 #endif
+}
+
+/* Attend ms millisecondes, par pas de 50 ms.
+ * Retourne 1 si une touche a été pressée (et vide le buffer clavier), 0 sinon. */
+static int attendre_ou_touche(int ms)
+{
+    for (int t = 0; t < ms; t += 50)
+    {
+        if (_kbhit())
+        {
+            while (_kbhit())
+                _getch(); /* on consomme la touche pour qu'elle ne parasite pas le menu */
+            return 1;
+        }
+        Sleep(50);
+    }
+    return 0;
+}
+
+/* Affiche msg suivi d'un compte à rebours "(retour menu dans Ns)".
+ * Seule la ligne courante est effacée à chaque seconde (EFFACER_LIGNE).
+ * Appuyer sur une touche interrompt le compte à rebours.
+ * msg contient déjà ses couleurs, ex : VERT "Bravo !" RESET */
+void afficher_message_compte_a_rebours(const char *msg, int duree)
+{
+    for (int s = duree; s > 0; s--)
+    {
+        printf(EFFACER_LIGNE "%s " FAIBLE GRIS "(retour menu dans %ds, appuie sur une touche pour passer)" RESET, msg, s);
+        fflush(stdout); /* pas de \n : on force l'affichage */
+
+        if (attendre_ou_touche(1000))
+            break;
+    }
+
+    /* Fin : on réaffiche le message seul, et on passe à la ligne */
+    printf(EFFACER_LIGNE "%s\n", msg);
 }

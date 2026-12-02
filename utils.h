@@ -4,5 +4,6 @@
 
 int  lire_int(const char *msg, int *val);
 void init_console(void);
+void afficher_message_compte_a_rebours(const char *msg, int duree);
 
 #endif

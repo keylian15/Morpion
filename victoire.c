@@ -1,22 +1,22 @@
 
 #include "couleurs.h"
 #include <stdio.h>
-
+#include "utils.h"
 #include <stdbool.h>
 
 void afficher_resultat(int result)
 {
     if (result == 1)
     {
-        printf(VERT "Le joueur 1 a gagné !\n" RESET);
+        afficher_message_compte_a_rebours(VERT "Le joueur 1 a gagné !" RESET, 60);
     }
     else if (result == 2)
     {
-        printf(VERT "Le joueur 2 a gagné !\n" RESET);
+        afficher_message_compte_a_rebours(VERT "Le joueur 2 a gagné !" RESET, 60);
     }
     else if (result == 0)
     {
-        printf(JAUNE_CLAIR "Match nul !\n" RESET);
+        afficher_message_compte_a_rebours(JAUNE_CLAIR "Match nul !" RESET, 60);
     }
 }
 
