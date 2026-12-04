@@ -11,7 +11,7 @@
 #include "stat.h"
 #include <string.h>
 #include <unistd.h>
-
+#include "historique.h"
 void help_and_rules(void)
 {
     printf(EFFACER_ECRAN EFFACER_HISTORIQUE "\n");
@@ -146,6 +146,14 @@ void afficher_menu(void)
             break;
         }
         case 3:
+            Partie selection;
+            if(select_partie(&selection)==0)
+            {
+                printf("Partie selectionne: %s\n", selection.id);
+                review_byStep(&selection);
+            }
+
+
             printf("Re-visualisation d'une partie terminée...\n");
             break;
         case 4:
