@@ -11,7 +11,7 @@
 #include "stat.h"
 #include <string.h>
 #include <unistd.h>
-
+#include "historique.h"
 void help_and_rules(void)
 {
     printf(EFFACER_ECRAN EFFACER_HISTORIQUE "\n");
@@ -146,8 +146,21 @@ void afficher_menu(void)
             break;
         }
         case 3:
+        {
+            printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+            afficher_logo("Affichage historique des parties");  
+            Partie selection;
+            if(select_partie(&selection)==0)
+            {
+                printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+                afficher_logo("");
+                review_byStep(&selection);
+            }
+
+
             printf("Re-visualisation d'une partie terminée...\n");
             break;
+        }
         case 4:
             afficher_statistiques_joueurs();
             afficher_message_compte_a_rebours("Chargement des statistiques...", 6000);
