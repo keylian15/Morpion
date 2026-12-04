@@ -8,6 +8,7 @@
 #include "sauvegarde.h"
 #include "victoire.h"
 #include "mode_IA.h"
+#include "stat.h"
 #include <string.h>
 #include <unistd.h>
 
@@ -148,7 +149,8 @@ void afficher_menu(void)
             printf("Re-visualisation d'une partie terminée...\n");
             break;
         case 4:
-            printf("Affichage des statistiques...\n");
+            afficher_statistiques_joueurs();
+            afficher_message_compte_a_rebours("Chargement des statistiques...", 6000);
             break;
         case 5:
             printf("Accès aux options et personnalisation...\n");
