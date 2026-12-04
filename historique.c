@@ -8,13 +8,26 @@
 #include "mode_2j.h"
 #include "mode_IA.h"
 #include "sauvegarde.h"
+#include "utils.h"
+#include "victoire.h"
+#include "couleurs.h"
 
 #define DOSSIER_SAVES "saves"
 
 void afficher_entry(const Partie *p, int numero)
 {
-    printf("Partie N° %d : ID=%s, Mode=%s, Joueur1=%c, Joueur2=%c, Etat=%d\n", numero, p->id, p->mode, p->j1, p->j2, p->etat);
-
+    printf(" " GRAS CYAN " Partie N° %d " RESET
+        "| %-22s | Joueur 1 '%c' | Joueur 2 '%c' | %s\n",
+        numero,
+        strcmp(p->mode, "ordi") == 0 ? "Contre l'IA facile" :
+        strcmp(p->mode, "ia_mid") == 0 ? "Contre l'IA moyenne" :
+        "Deux joueurs",
+        p->j1,
+        p->j2,
+        (p->etat == 0) ? " " ROUGE "Match nul" RESET :
+        (p->etat == 1) ? " " VERT "Victoire Joueur 1" RESET :
+        (p->etat == 2) ? " " VERT "Victoire Joueur 2" RESET :
+        " " JAUNE "En cours" RESET);
     
 }
 int review_history(Partie partie[],int max_parties)
@@ -75,11 +88,16 @@ int select_partie(Partie *selection)
         return -1;
     }
     int choix;
-    printf("Sélectionnez une partie à revoir (1-%d) : ", nb_parties);
+    printf("Sélectionnez une partie à revoir (1-%d) ou (0 pour quitter) : ", nb_parties);
     scanf("%d", &choix);
-    if(choix < 1 || choix > nb_parties)
+    if(choix < 0 || choix > nb_parties)
     {
         printf("Choix invalide.\n");
+        return -1;
+    }
+    else if (choix == 0)
+    {
+        printf("on quitte la selection de partie\n");
         return -1;
     }
     *selection = parties[choix - 1];
@@ -88,55 +106,87 @@ int select_partie(Partie *selection)
 
 }
 
+//not gonna lie, it needs some clean up, could be seperated into two functions
+
+
+
 int review_byStep(const Partie *p)
 {
-    if (p->etat == 3)
-    {
-        printf("La partie n'est pas terminée.\n");
-        return -1;
-    }
 
     int etape = 0;
     char choix;
+    initialiser_grille();
+    afficher_grille_sans_clear();
+
     while (1)
     {
-        afficher_grille();
-        printf("Etape %d/%d : Joueur %c a joué en (%d, %d)\n", etape + 1, p->nb_coups, p->coups[etape].joueur, p->coups[etape].ligne + 1, p->coups[etape].colonne + 1);
-        printf("Appuyez sur Entrée pour passer à l'étape suivante...\n");
-        afficher_grille_sans_clear();
+        //affichage de grille avec les coups joués jusqu'à l'étape actuelle
 
+        printf("Etape %d/%d\n", etape, p->nb_coups);
+
+        // Affichage des options pour l'utilisateur
+        printf("Appuyez sur Entrée pour passer à l'étape suivante...\n");
         printf("\n[N] Coup suivant");
         printf("\n[P] Coup precedent");
         printf("\n[R] Reprendre a cette etape");
         printf("\n[Q] Quitter");
         printf("\nVotre choix : ");
 
-        choix = (char)getchar();
+        if (scanf(" %c", &choix) != 1) return -1;
 
+
+        int caractere;
+        while ((caractere = getchar()) != '\n' && caractere != EOF);
+
+        //pour avancer:
         if(choix == 'N' || choix == 'n')
         {
-            if (etape < p->nb_coups - 1)
-                etape++;
-            else
-                printf("Vous êtes à la dernière étape.\n");
+            if (etape < p->nb_coups)
+                {
+                    Coup c = p->coups[etape];
+
+                    grille[c.ligne - 1][c.colonne - 1] =
+                        (c.joueur == 1) ? p->j1 : p->j2;
+                    
+                    etape++;
+
+                }
+            else printf("Vous êtes à la dernière étape.\n"); //si on est à la dernière étape, on ne peut pas avancer
         }
+        //pour reculer:
         else if(choix == 'P' || choix == 'p')
         {
             if (etape > 0)
+            {
                 etape--;
-            else
-                printf("Vous êtes à la première étape.\n");
+                Coup c = p->coups[etape];
+
+                grille[c.ligne - 1][c.colonne - 1] = ' '; //on efface le coup joué à cette étape
+                
+            }
+            else printf("Vous êtes à la première étape.\n"); //si on est à la première étape, on ne peut pas reculer
         }
+
+        //pour reprendre la partie à cette étape:
+            //on met à jour l'état de la partie en fonction de l'étape sélectionnée
+            //si on est à l'étape 0, la partie est encore en cours, sinon on vérifie si la partie est terminée ou non
+            //si l'état de la partie est 3, donc on peut reprendre à cette étape
+            //sinon, on affiche un message pour dire que la partie est déjà terminée à cette étape,
+            
         else if(choix == 'R' || choix == 'r')
         {
-            printf("Reprise de la partie à l'étape %d...\n", etape + 1);
+            printf("Reprise de la partie après %d coup(s)...\n", etape);
 
-            Partie reprise = *p;
-            reprise.nb_coups=etape;
+            printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+            afficher_logo("");
+            afficher_grille_sans_clear();
+            
+            Partie reprise = *p; //on copie la partie originale pour ne pas la modifier directement
+            reprise.nb_coups=etape; //on met à jour le nombre de coups joués pour ne pas inclure les coups suivants
 
             if (etape == 0)
             {
-                reprise.etat = 3; // Game still in progress
+                reprise.etat = 3;
             }
             else
             {
@@ -147,15 +197,12 @@ int review_byStep(const Partie *p)
                 );
             }
 
-            initialiser_grille();
-
-            for (int i = 0; i < etape; i++)
+            if (reprise.etat != 3)
             {
-                Coup c = p->coups[i];
-
-                grille[c.ligne - 1][c.colonne - 1] =
-                    (c.joueur == 1) ? p->j1 : p->j2;
+                printf("La partie est déjà terminée à cette étape.\n");
+                continue;
             }
+            //traiter le mode de jeu pour reprendre la partie à cette étape
 
             if (strcmp(reprise.mode, "ordi") == 0)
                 partie_contre_ia(&reprise, 1);
@@ -175,9 +222,9 @@ int review_byStep(const Partie *p)
         {
             printf("Choix invalide. Veuillez réessayer.\n");
         }
+        printf("\033[J");
+        afficher_grille();
     }
-
-    printf("Fin de la re-visualisation.\n");
     return 0;
 
 }
