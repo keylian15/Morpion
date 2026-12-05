@@ -25,7 +25,7 @@ void help_and_rules(void)
     /* ---------- Modes de jeu ---------- */
     printf(GRAS JAUNE "  [ MODES DE JEU ]" RESET "\n");
     printf("  " VERT_CLAIR "•" RESET " " GRAS "1 vs 1" RESET "   : deux joueurs s'affrontent.\n");
-    printf("  " VERT_CLAIR "•" RESET " " GRAS "1 vs Ordi" RESET " : tu affrontes l'ordinateur.\n\n");
+    printf("  " VERT_CLAIR "•" RESET " " GRAS "1 vs Ordi" RESET " : tu affrontes l'ordinateur (différents niveaux possibles).\n\n");
 
     /* ---------- Règles ---------- */
     printf(GRAS JAUNE "  [ RÈGLES ]" RESET "\n");
@@ -53,7 +53,7 @@ void afficher_menu(void)
         "  " GRAS CYAN "6." RESET " Aide et règles\n"
         "  " GRAS CYAN "7." RESET " Quitter " FAIBLE GRIS "(valable à tout moment)" RESET "\n\n" GRAS CYAN "Choix : " RESET;
 
-    while (choix != 7)
+    while (1)
     {
         afficher_logo("");
 
@@ -132,14 +132,13 @@ void afficher_menu(void)
             Partie selection;
             if (select_partie(&selection) == 0)
             {
-                afficher_logo("Review d'une partie terminée");
                 review_byStep(&selection);
             }
             break;
         }
         case 4:
             afficher_statistiques_joueurs();
-            afficher_message_compte_a_rebours("Affichage des statistiques...", 60);
+            afficher_message_compte_a_rebours(ITALIQUE GRIS " Belles statistiques !", 60);
             break;
         case 5:
             afficher_message_compte_a_rebours("Accès aux options et personnalisation...", 60);
@@ -151,7 +150,7 @@ void afficher_menu(void)
             quitter_jeu();
             break;
         default:
-            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer.\n" RESET, 2);
+            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer." RESET, 2);
             break;
         }
     }
