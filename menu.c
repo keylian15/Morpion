@@ -61,7 +61,7 @@ void afficher_menu(void)
         {
             if (feof(stdin)) // Fin d'entree, ctrl+D ou ctrl+Z
                 break;
-            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer.\n" RESET, 1);
+            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer." RESET, 1);
             choix = 0;
             continue;
         }
