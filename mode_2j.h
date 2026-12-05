@@ -3,6 +3,6 @@
 
 #include "partie.h"
 
-int deux_joueurs(Partie *p);
+void deux_joueurs(Partie *p);
 
 #endif // MODE_2J_H

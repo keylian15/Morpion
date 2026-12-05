@@ -24,7 +24,7 @@ void afficher_grille(void)
 {
     int ligne;
 
-    printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+    printf(EFFACER_ECRAN);
     afficher_logo("");
     for (ligne = 0; ligne < TAILLE_GRILLE; ligne++)
     {

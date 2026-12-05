@@ -1,9 +1,7 @@
 #include "jeu.h"
-#include "couleurs.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include "utils.h"
-#include <stdbool.h>
 
 /* Fonction pour lire la case du morpion (ligne et colonne entre 1 et 3)*/
 int lire_case(int *ligne, int *colonne)
@@ -45,6 +43,6 @@ int lire_case(int *ligne, int *colonne)
 void quitter_jeu(void)
 {
     printf("Fermeture du jeu. Merci d'avoir joué !\n");
-    // printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+    // printf(EFFACER_ECRAN);
     exit(0);
 }

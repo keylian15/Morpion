@@ -36,13 +36,13 @@ static void afficher_statistiques_mode(const char *titre,
                                        const char *nom_j2)
 {
     printf(GRAS CYAN "%s" RESET "\n", titre);
-    printf("  Parties terminees : %d\n", stats->parties);
-    printf("  %s : %d victoire(s), %d defaite(s), %d nul(s)\n",
+    printf("  Parties terminées : %d\n", stats->parties);
+    printf("  %s : %d victoire(s), %d défaite(s), %d nul(s)\n",
            nom_j1,
            stats->victoires_j1,
            stats->victoires_j2,
            stats->matchs_nuls);
-    printf("  %s : %d victoire(s), %d defaite(s), %d nul(s)\n\n",
+    printf("  %s : %d victoire(s), %d défaite(s), %d nul(s)\n\n",
            nom_j2,
            stats->victoires_j2,
            stats->victoires_j1,
@@ -59,13 +59,13 @@ void afficher_statistiques_joueurs(void)
     char grille_precedente[TAILLE_GRILLE][TAILLE_GRILLE];
     int fichiers_ignores = 0;
 
-    printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+    printf(EFFACER_ECRAN);
     afficher_logo("Statistiques des joueurs");
 
     if (d == NULL)
     {
         if (errno == ENOENT)
-            printf("Aucune partie sauvegardee pour le moment.\n");
+            printf("Aucune partie sauvegardée pour le moment.\n");
         else
             perror("Impossible de lire le dossier saves");
         return;
