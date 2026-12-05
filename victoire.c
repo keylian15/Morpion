@@ -1,7 +1,7 @@
 
 #include "couleurs.h"
 #include <stdio.h>
-
+#include "utils.h"
 void afficher_resultat(int result)
 {
     if (result == 1)
