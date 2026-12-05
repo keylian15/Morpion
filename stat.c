@@ -59,7 +59,6 @@ void afficher_statistiques_joueurs(void)
     char grille_precedente[TAILLE_GRILLE][TAILLE_GRILLE];
     int fichiers_ignores = 0;
 
-    printf(EFFACER_ECRAN);
     afficher_logo("Statistiques des joueurs");
 
     if (d == NULL)

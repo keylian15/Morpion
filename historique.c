@@ -229,7 +229,6 @@ static void retirer_coup(const Partie *p, int i)
  * sinon il disparaitrait avant d'etre lu. */
 static void afficher_etape(const Partie *p, int etape, const char *info)
 {
-    printf(EFFACER_ECRAN);
     afficher_logo("Revisualisation");
     afficher_grille_sans_clear();
 
@@ -309,7 +308,6 @@ static int reprendre_a_l_etape(const Partie *p, int etape, const char **info)
         message_pause(ROUGE "Sauvegarde impossible : la reprise ne sera pas enregistrée." RESET);
     }
 
-    printf(EFFACER_ECRAN);
     afficher_logo("Reprise de la partie");
     afficher_grille_sans_clear();
     relancer_partie(&reprise);

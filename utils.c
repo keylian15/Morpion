@@ -107,6 +107,8 @@ static int longueur_utf8(const char *s)
  * Le texte est centré, la boîte garde toujours la même largeur. */
 void afficher_logo(const char *msg)
 {
+    printf(EFFACER_ECRAN);
+
     char titre[64];
 
     if (msg != NULL && msg[0] != '\0')

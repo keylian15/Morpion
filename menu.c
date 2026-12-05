@@ -14,7 +14,6 @@
 
 void help_and_rules(void)
 {
-    printf(EFFACER_ECRAN EFFACER_HISTORIQUE "\n");
     afficher_logo("AIDE");
 
     /* ---------- Aide ---------- */
@@ -56,7 +55,6 @@ void afficher_menu(void)
 
     while (choix != 7)
     {
-        printf(EFFACER_ECRAN);
         afficher_logo("");
 
         if (!lire_int(message, &choix)) // Lire le choix de l'utilisateur
@@ -72,7 +70,6 @@ void afficher_menu(void)
         {
         case 1:
         {
-            printf(EFFACER_ECRAN);
             afficher_logo("Nouvelle partie");
 
             /* Le joueur choisit entre le mode deux joueurs et le mode IA. */
@@ -120,9 +117,7 @@ void afficher_menu(void)
                 afficher_message_compte_a_rebours(ROUGE "Sauvegarde illisible ou corrompue." RESET, 2);
             else
             {
-                printf(EFFACER_ECRAN);
                 afficher_logo("Chargement dernière partie");
-
                 afficher_grille_sans_clear();
                 if (p.etat == 3)
                     relancer_partie(&p);
@@ -133,12 +128,10 @@ void afficher_menu(void)
         }
         case 3:
         {
-            printf(EFFACER_ECRAN);
             afficher_logo("Affichage historique des parties");
             Partie selection;
             if (select_partie(&selection) == 0)
             {
-                printf(EFFACER_ECRAN);
                 afficher_logo("Review d'une partie terminée");
                 review_byStep(&selection);
             }
