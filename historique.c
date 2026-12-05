@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
 #include "historique.h"
 #include "couleurs.h"
 #include "grille.h"
@@ -12,6 +11,7 @@
 #include "sauvegarde.h"
 #include "utils.h"
 #include "victoire.h"
+#include "partie.h"
 
 #define DOSSIER_SAVES "saves"
 
@@ -223,17 +223,6 @@ static void retirer_coup(const Partie *p, int i)
 {
     Coup c = p->coups[i];
     grille[c.ligne - 1][c.colonne - 1] = ' ';
-}
-
-/* Relance la partie dans son mode d'origine. */
-static void relancer_partie(Partie *p)
-{
-    if (strcmp(p->mode, "ordi") == 0)
-        partie_contre_ia(p, 1);
-    else if (strcmp(p->mode, "ia_mid") == 0)
-        partie_contre_ia(p, 2);
-    else
-        deux_joueurs(p);
 }
 
 /* Redessine l'ecran complet. Le message d'info est affiche APRES l'effacement,

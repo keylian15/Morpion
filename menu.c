@@ -89,7 +89,8 @@ void afficher_menu(void)
             if (mode_choisi >= 1 && mode_choisi <= 3)
             {
                 // Choix du mode de jeu en fonction du choix de l'utilisateur
-                const char *mode = (mode_choisi == 1) ? "2j" : (mode_choisi == 2) ? "ordi" : "ia_mid";
+                const char *mode = (mode_choisi == 1) ? "2j" : (mode_choisi == 2) ? "ordi"
+                                                                                  : "ia_mid";
 
                 // On initialise la partie
                 if (initialiser_partie(&p, 'X', 'O', mode) != 0)
@@ -124,14 +125,7 @@ void afficher_menu(void)
 
                 afficher_grille_sans_clear();
                 if (p.etat == 3)
-                {
-                    if (strcmp(p.mode, "ordi") == 0)
-                        partie_contre_ia(&p, 1);
-                    else if (strcmp(p.mode, "ia_mid") == 0)
-                        partie_contre_ia(&p, 2);
-                    else
-                        deux_joueurs(&p);
-                }
+                    relancer_partie(&p);
                 else
                     afficher_resultat(p.etat); /* partie finie : on affiche seulement */
             }
