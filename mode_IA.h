@@ -3,6 +3,6 @@
 
 #include "partie.h"
 
-int partie_contre_ia(Partie *p, int niveau);
+void partie_contre_ia(Partie *p, int niveau);
 
 #endif

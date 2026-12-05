@@ -8,7 +8,7 @@
 #include "sauvegarde.h"
 #include "victoire.h"
 
-int partie_contre_ia(Partie *p, int niveau)
+void partie_contre_ia(Partie *p, int niveau)
 {
     int ligne;
     int colonne;
@@ -43,26 +43,13 @@ int partie_contre_ia(Partie *p, int niveau)
                 jouer_ia_moyenne(symbole, &ligne, &colonne);
             else
                 jouer_ia_facile(symbole, &ligne, &colonne);
-
-            /* L'IA ne peut jamais terminer sur une grille pleine. */
-            if (ligne == 0 || colonne == 0)
-            {
-                p->etat = verifier_reussite(grille, tour, p->nb_coups);
-                if (p->id[0] != '\0')
-                    sauvegarder_partie(p);
-                if (p->etat != 3)
-                    afficher_resultat(p->etat);
-                partie_terminee = true;
-                continue;
-            }
         }
 
         p->coups[p->nb_coups++] = (Coup){tour, ligne, colonne};
         afficher_grille();
 
         p->etat = verifier_reussite(grille, tour, p->nb_coups);
-        if (p->id[0] != '\0')
-            sauvegarder_partie(p);
+        sauvegarder_partie(p);
 
         if (p->etat != 3)
         {
@@ -70,6 +57,4 @@ int partie_contre_ia(Partie *p, int niveau)
             partie_terminee = true;
         }
     }
-
-    return 0;
 }

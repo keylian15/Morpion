@@ -1,8 +1,6 @@
 
 #include "couleurs.h"
 #include <stdio.h>
-#include "utils.h"
-#include <stdbool.h>
 
 void afficher_resultat(int result)
 {

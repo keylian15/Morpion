@@ -10,7 +10,7 @@
 
 /*fonction principal du jeu mode 2 joueurs*/
 
-int deux_joueurs(Partie *p)
+void deux_joueurs(Partie *p)
 {
     int ligne, colonne;
     int tour;
@@ -45,8 +45,7 @@ int deux_joueurs(Partie *p)
         afficher_grille();
 
         p->etat = verifier_reussite(grille, tour, p->nb_coups);
-        if (p->id[0] != '\0')
-            sauvegarder_partie(p);
+        sauvegarder_partie(p);
 
         if (p->etat != 3)
         {
@@ -54,5 +53,4 @@ int deux_joueurs(Partie *p)
             gameover = true;
         }
     }
-    return 0;
 }

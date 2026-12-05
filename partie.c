@@ -1,7 +1,6 @@
 #include "partie.h"
 #include "grille.h"
 #include <string.h>
-#include <stdlib.h>
 #include <stdio.h>
 #include "sauvegarde.h"
 

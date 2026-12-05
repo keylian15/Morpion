@@ -16,7 +16,7 @@ typedef struct
     int etat; /* 3 = en cours, 0 = nul, 1/2 = gagnant */
     int nb_coups;
     char id[32]; /* "AAAAMMJJ_HHMMSS", sert aussi de nom de fichier */
-    char mode[8]; /* "2j" ou "ordi" */
+    char mode[8]; /* "2j" / "ordi" / "ia_mid"*/
     Coup coups[9];
 } Partie;
 

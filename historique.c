@@ -176,8 +176,7 @@ int review_byStep(const Partie *p)
         else if(choix == 'R' || choix == 'r')
         {
             printf("Reprise de la partie après %d coup(s)...\n", etape);
-
-            printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+            printf(EFFACER_ECRAN);
             afficher_logo("");
             afficher_grille_sans_clear();
             
@@ -222,7 +221,6 @@ int review_byStep(const Partie *p)
         {
             printf("Choix invalide. Veuillez réessayer.\n");
         }
-        printf("\033[J");
         afficher_grille();
     }
     return 0;

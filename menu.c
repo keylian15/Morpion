@@ -10,8 +10,8 @@
 #include "mode_IA.h"
 #include "stat.h"
 #include <string.h>
-#include <unistd.h>
 #include "historique.h"
+
 void help_and_rules(void)
 {
     printf(EFFACER_ECRAN EFFACER_HISTORIQUE "\n");
@@ -21,7 +21,7 @@ void help_and_rules(void)
     printf(GRAS JAUNE "  [ AIDE ]" RESET "\n");
     printf("  " VERT_CLAIR "•" RESET " Les saisies se font entre " GRAS VERT_CLAIR "1" RESET " et " GRAS VERT_CLAIR "3" RESET ".\n");
     printf("  " MAGENTA_CLAIR "•" RESET " Personnalisation " GRAS MAGENTA_CLAIR "5" RESET " du menu : " GRAS "couleurs" RESET " et " GRAS "symboles" RESET ".\n");
-    printf("  " ROUGE_CLAIR "•" RESET " Tape " GRAS ROUGE_CLAIR "7" RESET " pour " GRAS "quitter" RESET " la partie.\n\n");
+    printf("  " ROUGE_CLAIR "•" RESET " Tape " GRAS ROUGE_CLAIR "7" RESET " pour " GRAS "quitter" RESET " le jeu.\n\n");
 
     /* ---------- Modes de jeu ---------- */
     printf(GRAS JAUNE "  [ MODES DE JEU ]" RESET "\n");
@@ -56,14 +56,14 @@ void afficher_menu(void)
 
     while (choix != 7)
     {
-        printf(EFFACER_ECRAN EFFACER_HISTORIQUE "\n");
+        printf(EFFACER_ECRAN);
         afficher_logo("");
 
         if (!lire_int(message, &choix)) // Lire le choix de l'utilisateur
         {
             if (feof(stdin)) // Fin d'entree, ctrl+D ou ctrl+Z
                 break;
-            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer.\n" RESET, 2);
+            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer.\n" RESET, 1);
             choix = 0;
             continue;
         }
@@ -72,7 +72,7 @@ void afficher_menu(void)
         {
         case 1:
         {
-            printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
+            printf(EFFACER_ECRAN);
             afficher_logo("Nouvelle partie");
 
             /* Le joueur choisit entre le mode deux joueurs et le mode IA. */
@@ -89,7 +89,7 @@ void afficher_menu(void)
             {
                 if (initialiser_partie(&p, 'X', 'O', "2j") != 0)
                     printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera pas enregistrée.\n" RESET);
-                afficher_grille();
+                afficher_grille_sans_clear();
                 deux_joueurs(&p);
             }
             else if (mode_choisi == 2)
@@ -97,39 +97,36 @@ void afficher_menu(void)
                 /* Initialise une partie sauvegardee en mode contre l'IA. */
                 if (initialiser_partie(&p, 'X', 'O', "ordi") != 0)
                     printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera pas enregistrée.\n" RESET);
-                afficher_grille();
+                afficher_grille_sans_clear();
                 partie_contre_ia(&p, 1);
             }
             else if (mode_choisi == 3)
             {
                 if (initialiser_partie(&p, 'X', 'O', "ia_mid") != 0)
                     printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera pas enregistrée.\n" RESET);
-                afficher_grille();
+                afficher_grille_sans_clear();
                 partie_contre_ia(&p, 2);
             }
             else if (mode_choisi == 7)
             {
                 quitter_jeu();
             }
-            else
-            {
-                printf(ROUGE "\nMode invalide.\n\n" RESET);
-            }
             break;
         }
         case 2:
         {
-            printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
-            afficher_logo("Chargement dernière partie");
             Partie p;
             int r = charger_partie(NULL, &p);
 
             if (r == CHARGER_ABSENT)
-                printf(ROUGE "Aucune partie sauvegardée.\n" RESET);
+                afficher_message_compte_a_rebours(ROUGE "Aucune partie sauvegardée." RESET, 2);
             else if (r == CHARGER_CORROMPU)
-                printf(ROUGE "Sauvegarde illisible ou corrompue.\n" RESET);
+                afficher_message_compte_a_rebours(ROUGE "Sauvegarde illisible ou corrompue." RESET, 2);
             else
             {
+                printf(EFFACER_ECRAN);
+                afficher_logo("Chargement dernière partie");
+
                 afficher_grille_sans_clear();
                 if (p.etat == 3)
                 {
@@ -147,26 +144,23 @@ void afficher_menu(void)
         }
         case 3:
         {
-            printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
-            afficher_logo("Affichage historique des parties");  
+            printf(EFFACER_ECRAN);
+            afficher_logo("Affichage historique des parties");
             Partie selection;
-            if(select_partie(&selection)==0)
+            if (select_partie(&selection) == 0)
             {
-                printf(EFFACER_ECRAN EFFACER_HISTORIQUE);
-                afficher_logo("");
+                printf(EFFACER_ECRAN);
+                afficher_logo("Review d'une partie terminée");
                 review_byStep(&selection);
             }
-
-
-            printf("Re-visualisation d'une partie terminée...\n");
             break;
         }
         case 4:
             afficher_statistiques_joueurs();
-            afficher_message_compte_a_rebours("Chargement des statistiques...", 6000);
+            afficher_message_compte_a_rebours("Affichage des statistiques...", 60);
             break;
         case 5:
-            printf("Accès aux options et personnalisation...\n");
+            afficher_message_compte_a_rebours("Accès aux options et personnalisation...", 60);
             break;
         case 6:
             help_and_rules();

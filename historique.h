@@ -2,8 +2,6 @@
 #define HISTORIQUE_H
 
 #include "partie.h"
-#include <stdio.h>
-
 
 //fonction affichant l'historique des parties sauvegardées, terminées et non terminées, 
 int select_partie(Partie *selection);
