@@ -85,27 +85,22 @@ void afficher_menu(void)
                 break;
 
             Partie p;
-            if (mode_choisi == 1)
+            // Verification du choix du mode et initialisation de la partie
+            if (mode_choisi >= 1 && mode_choisi <= 3)
             {
-                if (initialiser_partie(&p, 'X', 'O', "2j") != 0)
+                // Choix du mode de jeu en fonction du choix de l'utilisateur
+                const char *mode = (mode_choisi == 1) ? "2j" : (mode_choisi == 2) ? "ordi" : "ia_mid";
+
+                // On initialise la partie
+                if (initialiser_partie(&p, 'X', 'O', mode) != 0)
                     printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera pas enregistrée.\n" RESET);
+
                 afficher_grille_sans_clear();
-                deux_joueurs(&p);
-            }
-            else if (mode_choisi == 2)
-            {
-                /* Initialise une partie sauvegardee en mode contre l'IA. */
-                if (initialiser_partie(&p, 'X', 'O', "ordi") != 0)
-                    printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera pas enregistrée.\n" RESET);
-                afficher_grille_sans_clear();
-                partie_contre_ia(&p, 1);
-            }
-            else if (mode_choisi == 3)
-            {
-                if (initialiser_partie(&p, 'X', 'O', "ia_mid") != 0)
-                    printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera pas enregistrée.\n" RESET);
-                afficher_grille_sans_clear();
-                partie_contre_ia(&p, 2);
+
+                if (mode_choisi == 1)
+                    deux_joueurs(&p);
+                else
+                    partie_contre_ia(&p, mode_choisi - 1);
             }
             else if (mode_choisi == 7)
             {
