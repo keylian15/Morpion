@@ -41,7 +41,6 @@ void partie_contre_ia(Partie *p, int niveau)
         }
         else
         {
-            printf("Tour de l'ordinateur (symbole: %c):\n", symbole);
             if (niveau == 2)
                 jouer_ia_moyenne(symbole, &ligne, &colonne);
             else

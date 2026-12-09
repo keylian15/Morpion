@@ -1,17 +1,25 @@
+SHELL = cmd.exe
+
 CC      = gcc
-CFLAGS  = -Wall -Wextra -std=c99
+CFLAGS  = -Wall -Wextra -Wshadow -std=c99
 TARGET  = main.exe
-SRC     = main.c grille.c jeu.c menu.c mode_2j.c mode_IA.c IA.c utils.c victoire.c partie.c sauvegarde.c stat.c historique.c
+
+SRC = $(wildcard *.c)
+OBJ = $(SRC:.c=.o)
+HEADERS = $(wildcard *.h)
 
 all: $(TARGET)
 
-$(TARGET): $(SRC) $(wildcard *.h)
-	$(CC) $(CFLAGS) $(SRC) -o $@
+$(TARGET): $(OBJ)
+	$(CC) $(CFLAGS) $(OBJ) -o $@
+
+%.o: %.c $(HEADERS)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 run: all
 	./$(TARGET)
 
 clean:
-	del /Q $(TARGET) 2>nul
+	del /Q $(TARGET) $(OBJ) 2>nul
 
 .PHONY: all run clean

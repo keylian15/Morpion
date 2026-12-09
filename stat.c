@@ -114,13 +114,13 @@ void afficher_statistiques_joueurs(void)
     memcpy(grille, grille_precedente, sizeof(grille));
 
     if (deux_joueurs.parties == 0 && ia_facile.parties == 0 && ia_moyenne.parties == 0)
-        printf("Aucune partie terminee dans les sauvegardes.\n\n");
+        printf("Aucune partie terminée dans les sauvegardes.\n\n");
 
     afficher_statistiques_mode("Parties entre deux joueurs", &deux_joueurs, "Joueur 1", "Joueur 2");
     afficher_statistiques_mode("Parties contre l'IA facile", &ia_facile, "Joueur", "IA");
     afficher_statistiques_mode("Parties contre l'IA moyenne", &ia_moyenne, "Joueur", "IA");
 
     if (fichiers_ignores > 0)
-        printf(ROUGE "Attention : %d sauvegarde(s) invalide(s) ou inconnue(s) ignoree(s).\n" RESET,
+        printf(ROUGE "Attention : %d sauvegarde(s) invalide(s) ou inconnue(s) ignorée(s).\n" RESET,
                fichiers_ignores);
 }
