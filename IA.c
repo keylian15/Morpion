@@ -10,10 +10,10 @@ void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
     *colonne = 0;
 
     // Parcourir la grille pour trouver les cases vides
-    for (int ligne = 0; ligne < TAILLE_GRILLE; ligne++) {
-        for (int colonne = 0; colonne < TAILLE_GRILLE; colonne++) {
-            if (grille[ligne][colonne] == ' ')
-                cases_vides[nombre_cases_vides++] = ligne * TAILLE_GRILLE + colonne;
+    for (int ligne_case = 0; ligne_case < TAILLE_GRILLE; ligne_case++) {
+        for (int colonne_case = 0; colonne_case < TAILLE_GRILLE; colonne_case++) {
+            if (grille[ligne_case][colonne_case] == ' ')
+                cases_vides[nombre_cases_vides++] = ligne_case * TAILLE_GRILLE + colonne_case;
         }
     }
 
