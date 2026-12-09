@@ -2,19 +2,25 @@
 #include "couleurs.h"
 #include <stdio.h>
 #include "utils.h"
-void afficher_resultat(int result)
+#include "victoire.h"
+#include <string.h>
+
+void afficher_resultat(Partie partie)
 {
-    if (result == 1)
+    const char *messages[] = {
+        JAUNE_CLAIR "Match nul !" RESET,
+        VERT "Le joueur 1 a gagné !" RESET,
+        VERT "Le joueur 2 a gagné !" RESET,
+        VERT "L'IA a gagné !" RESET};
+
+    int result = partie.etat;
+
+    if (result >= 0 && result <= 2)
     {
-        afficher_message_compte_a_rebours(VERT "Le joueur 1 a gagné !" RESET, 60);
-    }
-    else if (result == 2)
-    {
-        afficher_message_compte_a_rebours(VERT "Le joueur 2 a gagné !" RESET, 60);
-    }
-    else if (result == 0)
-    {
-        afficher_message_compte_a_rebours(JAUNE_CLAIR "Match nul !" RESET, 60);
+        // Si le résultat est 2 et qu'on est en mode != "2j" on affiche autre chose
+        if (result == 2 && strcmp(partie.mode, "2j") != 0)
+            result = 3; // On change le résultat pour afficher le message de l'IA
+        afficher_message_compte_a_rebours(messages[result], 60);
     }
 }
 
