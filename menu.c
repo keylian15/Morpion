@@ -117,7 +117,7 @@ void afficher_menu(void)
                 afficher_message_compte_a_rebours(ROUGE "Sauvegarde illisible ou corrompue." RESET, 2);
             else
             {
-                afficher_logo("Chargement dernière partie");
+                afficher_logo("Dernière partie");
                 afficher_grille_sans_clear();
                 if (p.etat == 3)
                     relancer_partie(&p);
@@ -128,7 +128,7 @@ void afficher_menu(void)
         }
         case 3:
         {
-            afficher_logo("Affichage historique des parties");
+            afficher_logo("Historique des parties");
             Partie selection;
             if (select_partie(&selection) == 0)
             {
