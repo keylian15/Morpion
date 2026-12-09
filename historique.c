@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
 #include "historique.h"
 #include "couleurs.h"
 #include "grille.h"
@@ -12,6 +11,7 @@
 #include "sauvegarde.h"
 #include "utils.h"
 #include "victoire.h"
+#include "partie.h"
 
 #define DOSSIER_SAVES "saves"
 
@@ -225,22 +225,10 @@ static void retirer_coup(const Partie *p, int i)
     grille[c.ligne - 1][c.colonne - 1] = ' ';
 }
 
-/* Relance la partie dans son mode d'origine. */
-static void relancer_partie(Partie *p)
-{
-    if (strcmp(p->mode, "ordi") == 0)
-        partie_contre_ia(p, 1);
-    else if (strcmp(p->mode, "ia_mid") == 0)
-        partie_contre_ia(p, 2);
-    else
-        deux_joueurs(p);
-}
-
 /* Redessine l'ecran complet. Le message d'info est affiche APRES l'effacement,
  * sinon il disparaitrait avant d'etre lu. */
 static void afficher_etape(const Partie *p, int etape, const char *info)
 {
-    printf(EFFACER_ECRAN);
     afficher_logo("Revisualisation");
     afficher_grille_sans_clear();
 
@@ -320,7 +308,6 @@ static int reprendre_a_l_etape(const Partie *p, int etape, const char **info)
         message_pause(ROUGE "Sauvegarde impossible : la reprise ne sera pas enregistrée." RESET);
     }
 
-    printf(EFFACER_ECRAN);
     afficher_logo("Reprise de la partie");
     afficher_grille_sans_clear();
     relancer_partie(&reprise);

@@ -3,6 +3,8 @@
 #include <string.h>
 #include <stdio.h>
 #include "sauvegarde.h"
+#include "mode_IA.h"
+#include "mode_2J.h"
 
 /* Initialise une nouvelle partie et cree son fichier de sauvegarde.
  * Retourne : 0 = ok, -1 = erreur (id impossible, dossier ou fichier non cree) */
@@ -27,4 +29,15 @@ int initialiser_partie(Partie *p, char j1, char j2, const char *mode)
 
     // Etape 4 : Sauvegarder la partie
     return sauvegarder_partie(p);
+}
+
+/* Relance la partie dans son mode d'origine. */
+void relancer_partie(Partie *p)
+{
+    if (strcmp(p->mode, "ordi") == 0)
+        partie_contre_ia(p, 1);
+    else if (strcmp(p->mode, "ia_mid") == 0)
+        partie_contre_ia(p, 2);
+    else
+        deux_joueurs(p);
 }

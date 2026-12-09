@@ -14,7 +14,6 @@
 
 void help_and_rules(void)
 {
-    printf(EFFACER_ECRAN EFFACER_HISTORIQUE "\n");
     afficher_logo("AIDE");
 
     /* ---------- Aide ---------- */
@@ -26,7 +25,7 @@ void help_and_rules(void)
     /* ---------- Modes de jeu ---------- */
     printf(GRAS JAUNE "  [ MODES DE JEU ]" RESET "\n");
     printf("  " VERT_CLAIR "•" RESET " " GRAS "1 vs 1" RESET "   : deux joueurs s'affrontent.\n");
-    printf("  " VERT_CLAIR "•" RESET " " GRAS "1 vs Ordi" RESET " : tu affrontes l'ordinateur.\n\n");
+    printf("  " VERT_CLAIR "•" RESET " " GRAS "1 vs Ordi" RESET " : tu affrontes l'ordinateur (différents niveaux possibles).\n\n");
 
     /* ---------- Règles ---------- */
     printf(GRAS JAUNE "  [ RÈGLES ]" RESET "\n");
@@ -54,16 +53,15 @@ void afficher_menu(void)
         "  " GRAS CYAN "6." RESET " Aide et règles\n"
         "  " GRAS CYAN "7." RESET " Quitter " FAIBLE GRIS "(valable à tout moment)" RESET "\n\n" GRAS CYAN "Choix : " RESET;
 
-    while (choix != 7)
+    while (1)
     {
-        printf(EFFACER_ECRAN);
         afficher_logo("");
 
         if (!lire_int(message, &choix)) // Lire le choix de l'utilisateur
         {
             if (feof(stdin)) // Fin d'entree, ctrl+D ou ctrl+Z
                 break;
-            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer.\n" RESET, 1);
+            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer." RESET, 1);
             choix = 0;
             continue;
         }
@@ -72,7 +70,6 @@ void afficher_menu(void)
         {
         case 1:
         {
-            printf(EFFACER_ECRAN);
             afficher_logo("Nouvelle partie");
 
             /* Le joueur choisit entre le mode deux joueurs et le mode IA. */
@@ -85,27 +82,23 @@ void afficher_menu(void)
                 break;
 
             Partie p;
-            if (mode_choisi == 1)
+            // Verification du choix du mode et initialisation de la partie
+            if (mode_choisi >= 1 && mode_choisi <= 3)
             {
-                if (initialiser_partie(&p, 'X', 'O', "2j") != 0)
+                // Choix du mode de jeu en fonction du choix de l'utilisateur
+                const char *mode = (mode_choisi == 1) ? "2j" : (mode_choisi == 2) ? "ordi"
+                                                                                  : "ia_mid";
+
+                // On initialise la partie
+                if (initialiser_partie(&p, 'X', 'O', mode) != 0)
                     printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera pas enregistrée.\n" RESET);
+
                 afficher_grille_sans_clear();
-                deux_joueurs(&p);
-            }
-            else if (mode_choisi == 2)
-            {
-                /* Initialise une partie sauvegardee en mode contre l'IA. */
-                if (initialiser_partie(&p, 'X', 'O', "ordi") != 0)
-                    printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera pas enregistrée.\n" RESET);
-                afficher_grille_sans_clear();
-                partie_contre_ia(&p, 1);
-            }
-            else if (mode_choisi == 3)
-            {
-                if (initialiser_partie(&p, 'X', 'O', "ia_mid") != 0)
-                    printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera pas enregistrée.\n" RESET);
-                afficher_grille_sans_clear();
-                partie_contre_ia(&p, 2);
+
+                if (mode_choisi == 1)
+                    deux_joueurs(&p);
+                else
+                    partie_contre_ia(&p, mode_choisi - 1);
             }
             else if (mode_choisi == 7)
             {
@@ -124,40 +117,28 @@ void afficher_menu(void)
                 afficher_message_compte_a_rebours(ROUGE "Sauvegarde illisible ou corrompue." RESET, 2);
             else
             {
-                printf(EFFACER_ECRAN);
-                afficher_logo("Chargement dernière partie");
-
+                afficher_logo("Dernière partie");
                 afficher_grille_sans_clear();
                 if (p.etat == 3)
-                {
-                    if (strcmp(p.mode, "ordi") == 0)
-                        partie_contre_ia(&p, 1);
-                    else if (strcmp(p.mode, "ia_mid") == 0)
-                        partie_contre_ia(&p, 2);
-                    else
-                        deux_joueurs(&p);
-                }
+                    relancer_partie(&p);
                 else
-                    afficher_resultat(p.etat); /* partie finie : on affiche seulement */
+                    afficher_resultat(p); /* partie finie : on affiche seulement */
             }
             break;
         }
         case 3:
         {
-            printf(EFFACER_ECRAN);
-            afficher_logo("Affichage historique des parties");
+            afficher_logo("Historique des parties");
             Partie selection;
             if (select_partie(&selection) == 0)
             {
-                printf(EFFACER_ECRAN);
-                afficher_logo("Review d'une partie terminée");
                 review_byStep(&selection);
             }
             break;
         }
         case 4:
             afficher_statistiques_joueurs();
-            afficher_message_compte_a_rebours("Affichage des statistiques...", 60);
+            afficher_message_compte_a_rebours(ITALIQUE GRIS " Belles statistiques !", 60);
             break;
         case 5:
             afficher_message_compte_a_rebours("Accès aux options et personnalisation...", 60);
@@ -169,7 +150,7 @@ void afficher_menu(void)
             quitter_jeu();
             break;
         default:
-            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer.\n" RESET, 2);
+            afficher_message_compte_a_rebours(ROUGE "\nChoix invalide. Veuillez réessayer." RESET, 2);
             break;
         }
     }

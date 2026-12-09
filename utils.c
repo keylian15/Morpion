@@ -1,12 +1,10 @@
+#include <stdio.h>
+#include "couleurs.h"
+
 #ifdef _WIN32
 #include <windows.h>
+#include <conio.h>
 #endif
-
-#include <stdio.h>
-#include <string.h>
-#include "couleurs.h"
-#include <unistd.h>
-#include <conio.h> /* _kbhit, _getch */
 
 // ========== Fonctions utilitaires ==========
 
@@ -57,16 +55,19 @@ void init_console(void)
  * Retourne 1 si une touche a été pressée (et vide le buffer clavier), 0 sinon. */
 static int attendre_ou_touche(int ms)
 {
+#ifdef _WIN32
     for (int t = 0; t < ms; t += 50)
     {
         if (_kbhit())
         {
             while (_kbhit())
-                _getch(); /* on consomme la touche pour qu'elle ne parasite pas le menu */
+                _getch();
+
             return 1;
         }
         Sleep(50);
     }
+#endif
     return 0;
 }
 
@@ -84,11 +85,7 @@ void afficher_message_compte_a_rebours(const char *msg, int duree)
         if (attendre_ou_touche(1000))
             break;
     }
-
-    /* Fin : on réaffiche le message seul, et on passe à la ligne */
-    printf(EFFACER_LIGNE "%s\n", msg);
 }
-
 
 #define LARGEUR_LOGO 46 /* nombre de ═ entre les deux coins */
 
@@ -107,6 +104,8 @@ static int longueur_utf8(const char *s)
  * Le texte est centré, la boîte garde toujours la même largeur. */
 void afficher_logo(const char *msg)
 {
+    printf(EFFACER_ECRAN);
+
     char titre[64];
 
     if (msg != NULL && msg[0] != '\0')

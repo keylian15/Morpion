@@ -1,7 +1,6 @@
 #include <stdio.h>
 
 #include "grille.h"
-#include "jeu.h"
 #include "couleurs.h"
 #include "utils.h"
 
@@ -22,18 +21,9 @@ void initialiser_grille(void)
 /* Affiche la grille de morpion. */
 void afficher_grille(void)
 {
-    int ligne;
-
     printf(EFFACER_ECRAN);
     afficher_logo("");
-    for (ligne = 0; ligne < TAILLE_GRILLE; ligne++)
-    {
-        printf(" %c | %c | %c \n",
-               grille[ligne][0], grille[ligne][1], grille[ligne][2]);
-        if (ligne < TAILLE_GRILLE - 1)
-            printf("---+---+---\n");
-    }
-    printf("\n");
+    afficher_grille_sans_clear();
 }
 
 /* Affiche la grille de morpion. */

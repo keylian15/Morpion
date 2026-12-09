@@ -26,8 +26,10 @@ void deux_joueurs(Partie *p)
         /* Tour du joueur 1 ou 2 */
         printf("Tour du joueur %d (symbole: %c):\n", tour, symbole);
 
-        while (lire_case(&ligne, &colonne) == 0)
+        while (!lire_case(&ligne, &colonne))
         {
+            if (feof(stdin))
+                return;
             printf(ROUGE "Saisie invalide. Veuillez entrer un entier entre 1 et 3.\n" RESET);
         }
 
@@ -49,7 +51,7 @@ void deux_joueurs(Partie *p)
 
         if (p->etat != 3)
         {
-            afficher_resultat(p->etat);
+            afficher_resultat(*p);
             gameover = true;
         }
     }

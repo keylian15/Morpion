@@ -119,9 +119,6 @@ int derniere_partie(char *id, size_t taille)
         memcpy(cand, e->d_name, len);
         cand[len] = '\0';
 
-                if (strcmp(cand, "index") == 0)
-            continue;
-
         /* On garde le plus grand nom = le plus recent */
         if (id[0] == '\0' || strcmp(cand, id) > 0)
             snprintf(id, taille, "%s", cand);

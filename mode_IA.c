@@ -25,9 +25,12 @@ void partie_contre_ia(Partie *p, int niveau)
         {
             printf("Votre tour (symbole: %c):\n", symbole);
 
-            while (lire_case(&ligne, &colonne) == 0)
+            while (!lire_case(&ligne, &colonne))
+            {
+                if (feof(stdin))
+                    return;
                 printf(ROUGE "Saisie invalide. Veuillez entrer un entier entre 1 et 3.\n" RESET);
-
+            }
             if (grille[ligne - 1][colonne - 1] != ' ')
             {
                 printf(ROUGE "Case déjà occupée. Veuillez réessayer.\n" RESET);
@@ -38,7 +41,6 @@ void partie_contre_ia(Partie *p, int niveau)
         }
         else
         {
-            printf("Tour de l'ordinateur (symbole: %c):\n", symbole);
             if (niveau == 2)
                 jouer_ia_moyenne(symbole, &ligne, &colonne);
             else
@@ -53,7 +55,7 @@ void partie_contre_ia(Partie *p, int niveau)
 
         if (p->etat != 3)
         {
-            afficher_resultat(p->etat);
+            afficher_resultat(*p);
             partie_terminee = true;
         }
     }
