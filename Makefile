@@ -124,5 +124,6 @@ help:
 
 docs:
 	doxygen Doxyfile
+	cmd /C start "" "docs\html\index.html"
 
 .PHONY: all run test coverage format format-check lint check clean help docs
