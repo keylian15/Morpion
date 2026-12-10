@@ -1,62 +1,56 @@
-#include <stdio.h>
-#include <stdbool.h>
+#include "IA.h"
 #include "couleurs.h"
 #include "grille.h"
-#include "IA.h"
 #include "jeu.h"
 #include "partie.h"
 #include "sauvegarde.h"
 #include "victoire.h"
+#include <stdbool.h>
+#include <stdio.h>
 
-void partie_contre_ia(Partie *p, int niveau)
-{
-    int ligne;
-    int colonne;
-    bool partie_terminee = false;
+void partie_contre_ia(Partie *p, int niveau) {
+  int ligne;
+  int colonne;
+  bool partie_terminee = false;
 
-    while (!partie_terminee)
-    {
-        /* Le joueur humain commence toujours en tant que joueur 1. */
-        int tour = (p->nb_coups % 2 == 0) ? 1 : 2;
-        char symbole = (tour == 1) ? p->j1 : p->j2;
+  while (!partie_terminee) {
+    /* Le joueur humain commence toujours en tant que joueur 1. */
+    int tour = (p->nb_coups % 2 == 0) ? 1 : 2;
+    char symbole = (tour == 1) ? p->j1 : p->j2;
 
-        /* Tour du joueur humain : saisie et verification de la case. */
-        if (tour == 1)
-        {
-            printf("Votre tour (symbole: %c):\n", symbole);
+    /* Tour du joueur humain : saisie et verification de la case. */
+    if (tour == 1) {
+      printf("Votre tour (symbole: %c):\n", symbole);
 
-            while (!lire_case(&ligne, &colonne))
-            {
-                if (feof(stdin))
-                    return;
-                printf(ROUGE "Saisie invalide. Veuillez entrer un entier entre 1 et 3.\n" RESET);
-            }
-            if (grille[ligne - 1][colonne - 1] != ' ')
-            {
-                printf(ROUGE "Case déjà occupée. Veuillez réessayer.\n" RESET);
-                continue;
-            }
+      while (!lire_case(&ligne, &colonne)) {
+        if (feof(stdin))
+          return;
+        printf(
+            ROUGE
+            "Saisie invalide. Veuillez entrer un entier entre 1 et 3.\n" RESET);
+      }
+      if (grille[ligne - 1][colonne - 1] != ' ') {
+        printf(ROUGE "Case déjà occupée. Veuillez réessayer.\n" RESET);
+        continue;
+      }
 
-            grille[ligne - 1][colonne - 1] = symbole;
-        }
-        else
-        {
-            if (niveau == 2)
-                jouer_ia_moyenne(symbole, &ligne, &colonne);
-            else
-                jouer_ia_facile(symbole, &ligne, &colonne);
-        }
-
-        p->coups[p->nb_coups++] = (Coup){tour, ligne, colonne};
-        afficher_grille();
-
-        p->etat = verifier_reussite(grille, tour, p->nb_coups);
-        sauvegarder_partie(p);
-
-        if (p->etat != 3)
-        {
-            afficher_resultat(*p);
-            partie_terminee = true;
-        }
+      grille[ligne - 1][colonne - 1] = symbole;
+    } else {
+      if (niveau == 2)
+        jouer_ia_moyenne(symbole, &ligne, &colonne);
+      else
+        jouer_ia_facile(symbole, &ligne, &colonne);
     }
+
+    p->coups[p->nb_coups++] = (Coup){tour, ligne, colonne};
+    afficher_grille();
+
+    p->etat = verifier_reussite(grille, tour, p->nb_coups);
+    sauvegarder_partie(p);
+
+    if (p->etat != 3) {
+      afficher_resultat(*p);
+      partie_terminee = true;
+    }
+  }
 }
