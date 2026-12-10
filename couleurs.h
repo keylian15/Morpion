@@ -74,7 +74,9 @@
 
 /* ---------- Contrôle du curseur / écran ---------- */
 #define EFFACER_LIGNE "\033[2K\r"
-#define EFFACER_ECRAN "\033[2J\033[H"EFFACER_HISTORIQUE /* efface tout + curseur en haut à gauche */
+#define EFFACER_ECRAN                                                           \
+  "\033[2J\033[H" EFFACER_HISTORIQUE /* efface tout + curseur en haut à gauche \
+                                      */
 #define EFFACER_HISTORIQUE "\033[3J"
 #define CURSEUR_CACHE "\033[?25l"
 #define CURSEUR_VISIBLE "\033[?25h"

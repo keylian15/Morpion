@@ -2,6 +2,6 @@
 #ifndef JEU_H
 #define JEU_H
 
-int  lire_case(int *ligne, int *colonne);
+int lire_case(int *ligne, int *colonne);
 void quitter_jeu(void);
 #endif

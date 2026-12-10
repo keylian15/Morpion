@@ -1,44 +1,36 @@
 #include "jeu.h"
-#include <stdlib.h>
-#include <stdio.h>
 #include "utils.h"
+#include <stdio.h>
+#include <stdlib.h>
 
 /* Fonction pour lire la case du morpion (ligne et colonne entre 1 et 3)*/
-int lire_case(int *ligne, int *colonne)
-{
-    if (!lire_int("Entrez la ligne (1-3) : ", ligne))
-    {
-        return 0;
-    }
+int lire_case(int *ligne, int *colonne) {
+  if (!lire_int("Entrez la ligne (1-3) : ", ligne)) {
+    return 0;
+  }
 
-    if (*ligne == 7)
-    {
-        quitter_jeu();
-    }
-    if (*ligne < 1 || *ligne > 3)
-    {
-        return 0;
-    }
+  if (*ligne == 7) {
+    quitter_jeu();
+  }
+  if (*ligne < 1 || *ligne > 3) {
+    return 0;
+  }
 
-    if (!lire_int("Entrez la colonne (1-3) : ", colonne))
-    {
-        return 0; // Retourne 0 si la valeur entrée n'est pas un entier
-    }
+  if (!lire_int("Entrez la colonne (1-3) : ", colonne)) {
+    return 0; // Retourne 0 si la valeur entrée n'est pas un entier
+  }
 
-    if (*colonne == 7)
-    {
-        quitter_jeu(); // Quitte le jeu si l'utilisateur entre 7
-    }
-    if (*colonne < 1 || *colonne > 3)
-    {
-        return 0;
-    }
-    return 1; // Retourne 1 si la lecture est réussie
+  if (*colonne == 7) {
+    quitter_jeu(); // Quitte le jeu si l'utilisateur entre 7
+  }
+  if (*colonne < 1 || *colonne > 3) {
+    return 0;
+  }
+  return 1; // Retourne 1 si la lecture est réussie
 }
 
 /* Quitte le jeu simplement. */
-void quitter_jeu(void)
-{
-    printf("Fermeture du jeu. Merci d'avoir joué !\n");
-    exit(0);
+void quitter_jeu(void) {
+  printf("Fermeture du jeu. Merci d'avoir joué !\n");
+  exit(0);
 }
