@@ -1,0 +1,299 @@
+/* ==========================================================
+ * doxygen-custom.css - Thème Morpion / EILCO
+ * Chargé après le CSS de Doxygen (HTML_EXTRA_STYLESHEET).
+ * Palette : bleu EILCO (#1e88d6), thème sombre fixe (pas de bouton de bascule).
+ * ========================================================== */
+
+/* ---------- Palette ---------- */
+html {
+  --eilco-blue:       #4da8ee;
+  --eilco-blue-dark:  #7cc0f5;
+  --eilco-blue-light: #162a3b;
+  --eilco-accent:     #00b0d8;
+  --eilco-radius:     10px;
+  --eilco-shadow:     0 2px 10px rgba(0, 0, 0, 0.45);
+  --eilco-font:       "Segoe UI", "Inter", system-ui, -apple-system, Roboto, sans-serif;
+  --eilco-mono:       "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+
+/* Variables natives de Doxygen (ignorées si absentes dans la version) */
+html {
+  --primary-color:       var(--eilco-blue);
+  --primary-dark-color:  var(--eilco-blue-dark);
+  --primary-light-color: var(--eilco-blue-light);
+  --page-link-color:     var(--eilco-blue);
+}
+
+/* ---------- Typographie ---------- */
+body, table, div, p, dl, td, th, input, #nav-tree, .memtitle, .memname {
+  font-family: var(--eilco-font);
+}
+
+div.contents {
+  line-height: 1.65;
+  font-size: 15px;
+}
+
+h1, h2, h3, h4 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h1 { border-bottom: 3px solid var(--eilco-blue); padding-bottom: 6px; }
+
+h2 {
+  border-bottom: 1px solid color-mix(in srgb, var(--eilco-blue) 35%, transparent);
+  padding-bottom: 4px;
+  margin-top: 2em;
+}
+
+a, a:visited { color: var(--eilco-blue); text-decoration: none; }
+a:hover      { color: var(--eilco-blue-dark); text-decoration: underline; }
+
+/* ---------- En-tête : logo, puis titre, puis recherche ---------- */
+/* Doxygen range logo / titre / recherche dans un tableau. On "dissout" le
+ * tableau (display: contents) : les éléments deviennent des enfants directs
+ * de #titlearea, qu'on empile en colonne avec un ordre explicite. */
+#titlearea {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: auto !important;
+  padding: 10px 14px 12px;
+  border-bottom: 3px solid var(--eilco-blue);
+  text-align: center;
+}
+
+#titlearea table,
+#titlearea tbody,
+#titlearea tr,
+#titlearea td {
+  display: contents !important;
+}
+
+/* 1. Logo */
+#projectlogo { order: 1; }
+#projectlogo img {
+  display: block;
+  height: 40px;            /* logo enregistré en 2x : net sur écrans HD */
+  width: auto;
+  max-width: 160px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* 2. Titre + sous-titre */
+#projectalign { order: 2; }
+#projectname {
+  font-family: var(--eilco-font);
+  font-size: 18px !important;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--eilco-blue);
+  letter-spacing: 0.02em;
+}
+#projectbrief {
+  font-size: 12px !important;
+  opacity: 0.8;
+  line-height: 1.2;
+}
+
+/* ---------- Menu / onglets ---------- */
+.sm-dox, .sm-dox a, .sm-dox a:hover, .sm-dox a:focus {
+  font-family: var(--eilco-font);
+}
+
+.sm-dox a.current,
+.sm-dox a.highlighted {
+  color: var(--eilco-blue) !important;
+}
+
+/* ---------- Arbre de navigation ---------- */
+#nav-tree .selected {
+  background-image: none !important;
+  background-color: var(--eilco-blue-light);
+  border-left: 3px solid var(--eilco-blue);
+  color: var(--eilco-blue-dark);
+  text-shadow: none;
+}
+
+#nav-tree .item:hover { background-color: var(--eilco-blue-light); }
+
+/* ---------- Fonctions / membres (cartes) ---------- */
+.memitem {
+  border: 1px solid color-mix(in srgb, var(--eilco-blue) 30%, transparent);
+  border-radius: var(--eilco-radius);
+  box-shadow: var(--eilco-shadow);
+  overflow: hidden;
+  margin-bottom: 1.4em;
+}
+
+.memproto, .memtitle {
+  background: var(--eilco-blue-light) !important;
+  border: none !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--eilco-blue) 30%, transparent) !important;
+  text-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.memtitle {
+  border-radius: var(--eilco-radius) var(--eilco-radius) 0 0 !important;
+  border-left: 4px solid var(--eilco-blue) !important;
+  font-weight: 600;
+}
+
+.memname { font-weight: 600; }
+
+.memdoc { padding: 10px 16px; border: none !important; }
+
+/* Paramètres, retours : tableaux lisibles */
+table.params, table.retval, table.exception, table.tparams {
+  margin: 8px 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+table.params td.paramname,
+table.retval td.paramname { font-family: var(--eilco-mono); color: var(--eilco-blue-dark); }
+
+dl.params dt, dl.retval dt, dl.return dt, dl.note dt, dl.warning dt {
+  font-weight: 600;
+  color: var(--eilco-blue-dark);
+}
+
+/* Encadrés @note / @warning / @todo */
+dl.note, dl.warning, dl.attention, dl.todo, dl.bug, dl.remark {
+  border-radius: 8px;
+  border-left-width: 4px;
+  padding: 8px 14px;
+}
+
+/* ---------- Tableaux de résumé (fonctions, fichiers, structures) ---------- */
+table.memberdecls {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.memItemLeft, .memItemRight {
+  border-bottom: 1px solid color-mix(in srgb, var(--eilco-blue) 15%, transparent);
+  padding: 6px 8px;
+}
+
+tr.heading h2 {
+  background: linear-gradient(90deg, var(--eilco-blue-light), transparent);
+  border-left: 4px solid var(--eilco-blue);
+  border-bottom: none;
+  padding: 6px 10px;
+  border-radius: 6px 0 0 6px;
+}
+
+/* Listes de fichiers / structures */
+table.directory { border-radius: var(--eilco-radius); overflow: hidden; }
+table.directory tr.even { background: color-mix(in srgb, var(--eilco-blue) 5%, transparent); }
+table.directory tr:hover { background: var(--eilco-blue-light); }
+
+/* ---------- Code ---------- */
+pre.fragment, div.fragment {
+  font-family: var(--eilco-mono);
+  font-size: 13.5px;
+  border: 1px solid color-mix(in srgb, var(--eilco-blue) 25%, transparent);
+  border-left: 4px solid var(--eilco-blue);
+  border-radius: 8px;
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+
+code, tt {
+  font-family: var(--eilco-mono);
+  background: var(--eilco-blue-light);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+
+pre code { background: none; padding: 0; }
+
+/* ---------- Tableaux Markdown (README) ---------- */
+table.markdownTable {
+  border-collapse: collapse;
+  border-radius: var(--eilco-radius);
+  overflow: hidden;
+  box-shadow: var(--eilco-shadow);
+  margin: 1em 0;
+}
+
+table.markdownTable th.markdownTableHeadNone,
+table.markdownTable th.markdownTableHeadLeft,
+table.markdownTable th.markdownTableHeadCenter,
+table.markdownTable th.markdownTableHeadRight {
+  background: var(--eilco-blue);
+  color: #fff;
+  padding: 8px 12px;
+}
+
+table.markdownTable td { padding: 7px 12px; }
+table.markdownTable tr:nth-child(even) td { background: color-mix(in srgb, var(--eilco-blue) 6%, transparent); }
+
+/* ---------- Graphes ---------- */
+div.dotgraph, div.center, .inheritance, .dyncontent {
+  text-align: center;
+}
+
+div.dyncontent img, div.center img, object[type="image/svg+xml"] {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- Divers ---------- */
+blockquote {
+  border-left: 4px solid var(--eilco-blue);
+  background: var(--eilco-blue-light);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 16px;
+}
+
+hr { border: none; border-top: 1px solid color-mix(in srgb, var(--eilco-blue) 30%, transparent); }
+
+/* ---------- 3. Barre de recherche ---------- */
+#MSearchBox {
+  order: 3;
+  position: relative !important;   /* annule tout positionnement absolu */
+  float: none !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  display: block;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 260px;
+  height: 30px;
+  margin: 6px auto 0;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--eilco-blue) 40%, transparent);
+  box-shadow: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#MSearchBox .left,
+#MSearchBox .right { display: inline-block; vertical-align: middle; }
+
+#MSearchField {
+  width: calc(100% - 64px) !important;
+  font-family: var(--eilco-font);
+  font-size: 13px;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+#MSearchBox:focus-within { border-color: var(--eilco-blue); }
+
+.navpath ul, address.footer, .footer {
+  font-family: var(--eilco-font);
+}
+
+/* Défilement fluide + sélection aux couleurs du thème */
+html { scroll-behavior: smooth; }
+::selection { background: var(--eilco-blue); color: #fff; }
