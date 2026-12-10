@@ -1,8 +1,6 @@
 
 # Executables
-main.exe
-tests.exe
-coverage_tests.exe
+*.exe
 
 # Compilation C
 *.o
