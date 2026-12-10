@@ -16,9 +16,23 @@ static void vider_ligne(void) {
     ;
 }
 
-/* Affiche un message et demande un entier a l'utilisateur et le stocke dans
- * *val. Retourne 1 si la saisie est valide, 0 sinon (saisie invalide ou fin
- * d'entree). */
+/**
+ * @brief Affiche un message puis lit un entier saisi par l'utilisateur.
+ *
+ * Affiche @p msg, puis lit un entier sur l'entrée standard avec `scanf`.
+ * En cas de saisie invalide (texte non numérique), la ligne fautive est
+ * vidée pour ne pas relire la même erreur au prochain appel. En fin
+ * d'entrée (EOF), il n'y a rien à vider.
+ *
+ * @param[in]  msg Message affiché avant la saisie (ne doit pas être NULL).
+ * @param[out] val Pointeur vers l'entier où stocker la valeur lue.
+ *                 Sa valeur n'est pas garantie si la saisie est invalide.
+ *
+ * @return 1 si la saisie est valide, 0 sinon (saisie invalide ou fin d'entrée).
+ *
+ * @note En cas de retour 0, utiliser `feof(stdin)` pour distinguer une
+ *       saisie invalide d'une fin d'entrée.
+ */
 int lire_int(const char *msg, int *val) {
   printf("%s", msg); /* affiche le message */
 
