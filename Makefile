@@ -71,7 +71,7 @@ format-check:
 
 lint:
 	cppcheck --enable=warning,style,performance,portability --inline-suppr --suppress=unusedStructMember --std=c99 --language=c --error-exitcode=1 $(FORMAT_FILES)
-			
+
 # ==================================================
 # Vérification globale
 # ==================================================
@@ -83,9 +83,10 @@ check: format-check lint test
 # ==================================================
 
 clean:
-	-del /Q $(TARGET) $(TEST_TARGET) *.o *.gcda *.gcno 2>nul
+	-del /Q $(TARGET) $(TEST_TARGET) $(COVERAGE_TARGET) *.o *.gcda *.gcno 2>nul
 	-if exist coverage rmdir /S /Q coverage
-
+	-if exist docs\html rmdir /S /Q docs\html
+	-if exist docs\latex rmdir /S /Q docs\latex
 
 # ==================================================
 # Aide
@@ -96,23 +97,32 @@ help:
 	@echo ===== MORPION - COMMANDES DISPONIBLES =====
 	@echo.
 	@echo Compilation et execution :
-	@echo   make             Compile le jeu
-	@echo   make run         Compile et lance le jeu
-	@echo   make clean       Supprime les fichiers generes
+	@echo   make              Compile le jeu
+	@echo   make run          Compile et lance le jeu
+	@echo   make clean        Supprime les fichiers generes
 	@echo.
-	@echo Tests :
-	@echo   make test        Compile et execute les tests unitaires
-	@echo   make coverage    Genere le rapport de couverture HTML
+	@echo Tests et couverture :
+	@echo   make test         Compile et execute les tests unitaires
+	@echo   make coverage     Genere le rapport de couverture HTML
 	@echo.
 	@echo Qualite du code :
-	@echo   make format      Formate les fichiers avec Clang-Format
+	@echo   make format       Formate les fichiers avec Clang-Format
 	@echo   make format-check Verifie le formatage sans modifier les fichiers
-	@echo   make lint        Analyse le code avec Cppcheck
-	@echo   make check       Execute format-check, lint et test
+	@echo   make lint         Analyse le code avec Cppcheck
+	@echo   make check        Execute format-check, lint et test
+	@echo.
+	@echo Documentation :
+	@echo   make docs         Genere la documentation HTML avec Doxygen
 	@echo.
 	@echo Aide :
-	@echo   make help        Affiche cette aide
+	@echo   make help         Affiche cette aide
 	@echo.
 
+# ==================================================
+# Documentation - Doxygen
+# ==================================================
 
-.PHONY: all run test coverage format format-check lint check clean
+docs:
+	doxygen Doxyfile
+
+.PHONY: all run test coverage format format-check lint check clean help docs
