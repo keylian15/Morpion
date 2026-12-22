@@ -1,5 +1,6 @@
 #include "personnalisation.h"
 #include "couleurs.h"
+#include "utils.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -75,4 +76,51 @@ void initialiser_personnalisation(Personnalisation *p) {
   initialiser_joueur(&p->joueurs[1], 2);
 
   initialiser_style_plateau(&p->plateau);
+}
+
+void afficher_personnalisation(const Personnalisation *p) {
+  if (p == NULL) {
+    return;
+  }
+
+  /* Afficher les informations des joueurs */
+  for (int i = 0; i < 2; i++) {
+    printf("Joueur %d : %s'%c'" RESET " | Pseudo : %s"
+           " | Message victoire : %s"
+           " | Couleur caractere victoire : %s'%c'" RESET "\n",
+           i + 1, get_code_couleur(p->joueurs[i].couleur),
+           p->joueurs[i].caractere, p->joueurs[i].pseudo,
+           p->joueurs[i].message_victoire,
+           get_code_couleur(p->joueurs[i].couleur_victoire),
+           p->joueurs[i].caractere);
+  }
+
+  /* Afficher les informations du plateau */
+  printf("\nExemple de plateau avec les caractères choisis :\n");
+
+  for (int ligne = 0; ligne < 3; ligne++) {
+    printf(" %s %s%c%s %s %s%c%s %s \n", " ",
+           get_code_couleur(p->plateau.couleur_vertical), p->plateau.vertical,
+           RESET, " ", get_code_couleur(p->plateau.couleur_vertical),
+           p->plateau.vertical, RESET, " ");
+
+    if (ligne < 2) {
+      printf(
+          "%s%c%c%c%s%c%s%c%c%c%s%c%s%c%c%c\n", // ---+---+--- Par défaut
+          get_code_couleur(p->plateau.couleur_horizontal), // Couleur
+          p->plateau.horizontal, p->plateau.horizontal, p->plateau.horizontal, // 3 caracts
+          get_code_couleur(p->plateau.couleur_croisement), // Couleur
+          p->plateau.croisement, // Un caractère de croisement
+          get_code_couleur(p->plateau.couleur_horizontal), // Couleur
+          p->plateau.horizontal, p->plateau.horizontal, p->plateau.horizontal, // 3 caracts
+          get_code_couleur(p->plateau.couleur_croisement), // Couleur
+          p->plateau.croisement, // Un caractère de croisement
+          get_code_couleur(p->plateau.couleur_horizontal), // Couleur
+          p->plateau.horizontal, p->plateau.horizontal, p->plateau.horizontal); // 3 caracts
+    }
+  }
+
+  printf("\n" RESET);
+
+  afficher_message_compte_a_rebours("Retour menu...", 10);
 }

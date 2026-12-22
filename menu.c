@@ -153,8 +153,10 @@ void afficher_menu(void) {
       break;
     }
     case 5: { // Options et personnalisation
-      afficher_message_compte_a_rebours(
-          "Accès aux options et personnalisation...", 60);
+      afficher_logo("Personnalisation");
+      Partie p;
+      initialiser_personnalisation(&p.personnalisation);
+      afficher_personnalisation(&p.personnalisation);
       break;
     }
     case 6: { // Aide et règles

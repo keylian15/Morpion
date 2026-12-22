@@ -22,7 +22,7 @@ typedef struct {
   Couleur couleur;            /* Couleur du pion */
   char pseudo[32];            /* Pseudo du joueur */
   char message_victoire[128]; /* Message personnalisé */
-  Couleur couleur_victoire;   /* Couleur du message */
+  Couleur couleur_victoire; /* Couleur de la ligne/colonne/diagonale gagnante */
 } ConfigJoueur;
 
 /* ---------- Style du plateau ---------- */
@@ -47,5 +47,6 @@ typedef struct {
 void initialiser_personnalisation(Personnalisation *p);
 void initialiser_joueur(ConfigJoueur *j, int numero);
 void initialiser_style_plateau(StylePlateau *s);
+void afficher_personnalisation(const Personnalisation *p);
 
 #endif
