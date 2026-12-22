@@ -16,7 +16,8 @@ void partie_contre_ia(Partie *p, int niveau) {
   while (!partie_terminee) {
     /* Le joueur humain commence toujours en tant que joueur 1. */
     int tour = (p->nb_coups % 2 == 0) ? 1 : 2;
-    char symbole = (tour == 1) ? p->j1 : p->j2;
+    char symbole = (tour == 1) ? p->personnalisation.joueurs[0].caractere
+                               : p->personnalisation.joueurs[1].caractere;
 
     /* Tour du joueur humain : saisie et verification de la case. */
     if (tour == 1) {

@@ -19,7 +19,8 @@ void deux_joueurs(Partie *p) {
   while (!gameover) {
     /* J1 commence toujours : nb_coups pair -> J1, impair -> J2 */
     tour = (p->nb_coups % 2 == 0) ? 1 : 2;
-    symbole = (tour == 1) ? p->j1 : p->j2;
+    symbole = (tour == 1) ? p->personnalisation.joueurs[0].caractere
+                          : p->personnalisation.joueurs[1].caractere;
 
     /* Tour du joueur 1 ou 2 */
     printf("Tour du joueur %d (symbole: %c):\n", tour, symbole);

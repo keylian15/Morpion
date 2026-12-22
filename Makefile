@@ -83,10 +83,15 @@ check: format-check lint test
 # ==================================================
 
 clean:
-	-del /Q $(TARGET) $(TEST_TARGET) $(COVERAGE_TARGET) *.o *.gcda *.gcno 2>nul
-	-if exist coverage rmdir /S /Q coverage
-	-if exist docs\html rmdir /S /Q docs\html
-	-if exist docs\latex rmdir /S /Q docs\latex
+	@if exist $(TARGET) del /Q $(TARGET)
+	@if exist $(TEST_TARGET) del /Q $(TEST_TARGET)
+	@if exist $(COVERAGE_TARGET) del /Q $(COVERAGE_TARGET)
+	@if exist *.o del /Q *.o
+	@if exist *.gcda del /Q *.gcda
+	@if exist *.gcno del /Q *.gcno
+	@if exist coverage rmdir /S /Q coverage
+	@if exist docs\html rmdir /S /Q docs\html
+	@if exist docs\latex rmdir /S /Q docs\latex
 
 # ==================================================
 # Aide

@@ -9,12 +9,10 @@
 /* Initialise une nouvelle partie et cree son fichier de sauvegarde.
  * Retourne : 0 = ok, -1 = erreur (id impossible, dossier ou fichier non cree)
  */
-int initialiser_partie(Partie *p, char j1, char j2, const char *mode) {
+int initialiser_partie(Partie *p, const char *mode) {
   // Etape 1 : Initialiser la structure Partie
   memset(p, 0, sizeof(*p)); /* nb_coups = 0, coups[] et id a zero */
   p->etat = 3;
-  p->j1 = j1;
-  p->j2 = j2;
   snprintf(p->mode, sizeof(p->mode), "%s", mode);
 
   // Etape 2 : Initialiser la grille
@@ -26,7 +24,10 @@ int initialiser_partie(Partie *p, char j1, char j2, const char *mode) {
     return -1;
   }
 
-  // Etape 4 : Sauvegarder la partie
+  // Etape 4 : Initialiser la personnalisation
+  initialiser_personnalisation(&p->personnalisation);
+
+  // Etape 5 : Sauvegarder la partie
   return sauvegarder_partie(p);
 }
 

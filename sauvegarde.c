@@ -73,8 +73,8 @@ int sauvegarder_partie(const Partie *p) {
 
   /* En-tete */
   fprintf(f, "mode=%s\n", p->mode);
-  fprintf(f, "j1=%c\n", p->j1);
-  fprintf(f, "j2=%c\n", p->j2);
+  fprintf(f, "j1=%c\n", p->personnalisation.joueurs[0].caractere);
+  fprintf(f, "j2=%c\n", p->personnalisation.joueurs[1].caractere);
   fprintf(f, "etat=%d\n", p->etat);
 
   /* Coups, dans l'ordre : la ligne N de cette section = le coup N */
@@ -148,7 +148,9 @@ static int rejouer_coups(Partie *p) {
       return -1;
 
     /* On pose le symbole du joueur (les symboles sont dans l'en-tete) */
-    grille[c->ligne - 1][c->colonne - 1] = (c->joueur == 1) ? p->j1 : p->j2;
+    grille[c->ligne - 1][c->colonne - 1] =
+        (c->joueur == 1) ? p->personnalisation.joueurs[0].caractere
+                         : p->personnalisation.joueurs[1].caractere;
 
     /* Meme verification qu'en jeu normal */
     etat = verifier_reussite(grille, c->joueur, i + 1);
@@ -202,9 +204,11 @@ int charger_partie(const char *id, Partie *p) {
     /* En-tete : chaque sscanf retourne 1 si la ligne correspond a la cle */
     if (sscanf(ligne, "mode=%7s", p->mode) == 1)
       a_mode = 1;
-    else if (sscanf(ligne, "j1=%c", &p->j1) == 1)
+    else if (sscanf(ligne, "j1=%c",
+                    &p->personnalisation.joueurs[0].caractere) == 1)
       a_j1 = 1;
-    else if (sscanf(ligne, "j2=%c", &p->j2) == 1)
+    else if (sscanf(ligne, "j2=%c",
+                    &p->personnalisation.joueurs[1].caractere) == 1)
       a_j2 = 1;
     else if (sscanf(ligne, "etat=%d", &etat_fichier) == 1)
       a_etat = 1;
