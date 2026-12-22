@@ -84,8 +84,6 @@ int sauvegarder_partie(const Partie *p) {
   fprintf(f, "j1_pseudo=%s\n", p->personnalisation.joueurs[0].pseudo);
   fprintf(f, "j1_message_victoire=%s\n",
           p->personnalisation.joueurs[0].message_victoire);
-  fprintf(f, "j1_couleur_victoire=%d\n",
-          p->personnalisation.joueurs[0].couleur_victoire);
 
   /* Joueur 2 */
   fprintf(f, "\nj2_caractere=%u\n",
@@ -94,8 +92,6 @@ int sauvegarder_partie(const Partie *p) {
   fprintf(f, "j2_pseudo=%s\n", p->personnalisation.joueurs[1].pseudo);
   fprintf(f, "j2_message_victoire=%s\n",
           p->personnalisation.joueurs[1].message_victoire);
-  fprintf(f, "j2_couleur_victoire=%d\n",
-          p->personnalisation.joueurs[1].couleur_victoire);
 
   /* Plateau */
   fprintf(f, "\nplateau_horizontal=%u\n",
@@ -260,23 +256,20 @@ static int champ_couleur(FILE *f, const char *cle, Couleur *dest) {
 }
 
 static int charger_joueur(FILE *f, Partie *p, int i) {
-  char k_car[32], k_coul[32], k_pseudo[32], k_msg[32], k_vic[32];
+  char k_car[32], k_coul[32], k_pseudo[32], k_msg[32];
   int n = i + 1;
 
   snprintf(k_car, sizeof(k_car), "j%d_caractere=", n);
   snprintf(k_coul, sizeof(k_coul), "j%d_couleur=", n);
   snprintf(k_pseudo, sizeof(k_pseudo), "j%d_pseudo=", n);
   snprintf(k_msg, sizeof(k_msg), "j%d_message_victoire=", n);
-  snprintf(k_vic, sizeof(k_vic), "j%d_couleur_victoire=", n);
 
   return champ_char(f, k_car, &p->personnalisation.joueurs[i].caractere) &&
          champ_couleur(f, k_coul, &p->personnalisation.joueurs[i].couleur) &&
          champ_texte(f, k_pseudo, p->personnalisation.joueurs[i].pseudo,
                      sizeof(p->personnalisation.joueurs[i].pseudo)) &&
          champ_texte(f, k_msg, p->personnalisation.joueurs[i].message_victoire,
-                     sizeof(p->personnalisation.joueurs[i].message_victoire)) &&
-         champ_couleur(f, k_vic,
-                       &p->personnalisation.joueurs[i].couleur_victoire);
+                     sizeof(p->personnalisation.joueurs[i].message_victoire));
 }
 
 static int charger_plateau(FILE *f, Partie *p) {

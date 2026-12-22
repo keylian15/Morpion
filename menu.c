@@ -107,7 +107,7 @@ void afficher_menu(void) {
           printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera "
                        "pas enregistrée.\n" RESET);
 
-        afficher_grille_sans_clear();
+        afficher_grille_sans_clear(&p.personnalisation);
 
         if (mode_choisi == 1)
           deux_joueurs(&p);
@@ -130,7 +130,7 @@ void afficher_menu(void) {
             ROUGE "Sauvegarde illisible ou corrompue." RESET, 2);
       else {
         afficher_logo("Dernière partie");
-        afficher_grille_sans_clear();
+        afficher_grille_sans_clear(&p.personnalisation);
         if (p.etat == 3)
           relancer_partie(&p);
         else

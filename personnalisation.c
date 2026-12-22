@@ -39,13 +39,11 @@ void initialiser_joueur(ConfigJoueur *j, int numero) {
     j->couleur = COULEUR_ROUGE;
     strcpy(j->pseudo, "Le joueur 1");
     strcpy(j->message_victoire, "a gagné !");
-    j->couleur_victoire = COULEUR_ROUGE;
   } else {
     j->caractere = 'O';
     j->couleur = COULEUR_CYAN;
     strcpy(j->pseudo, "Le joueur 2");
     strcpy(j->message_victoire, "a gagné !");
-    j->couleur_victoire = COULEUR_CYAN;
   }
 }
 
@@ -86,13 +84,10 @@ void afficher_personnalisation(const Personnalisation *p) {
   /* Afficher les informations des joueurs */
   for (int i = 0; i < 2; i++) {
     printf("Joueur %d : %s'%c'" RESET " | Pseudo : %s"
-           " | Message victoire : %s"
-           " | Couleur caractere victoire : %s'%c'" RESET "\n",
+           " | Message victoire : %s" RESET "\n",
            i + 1, get_code_couleur(p->joueurs[i].couleur),
            p->joueurs[i].caractere, p->joueurs[i].pseudo,
-           p->joueurs[i].message_victoire,
-           get_code_couleur(p->joueurs[i].couleur_victoire),
-           p->joueurs[i].caractere);
+           p->joueurs[i].message_victoire);
   }
 
   /* Afficher les informations du plateau */
@@ -105,18 +100,20 @@ void afficher_personnalisation(const Personnalisation *p) {
            p->plateau.vertical, RESET, " ");
 
     if (ligne < 2) {
-      printf(
-          "%s%c%c%c%s%c%s%c%c%c%s%c%s%c%c%c\n", // ---+---+--- Par défaut
-          get_code_couleur(p->plateau.couleur_horizontal), // Couleur
-          p->plateau.horizontal, p->plateau.horizontal, p->plateau.horizontal, // 3 caracts
-          get_code_couleur(p->plateau.couleur_croisement), // Couleur
-          p->plateau.croisement, // Un caractère de croisement
-          get_code_couleur(p->plateau.couleur_horizontal), // Couleur
-          p->plateau.horizontal, p->plateau.horizontal, p->plateau.horizontal, // 3 caracts
-          get_code_couleur(p->plateau.couleur_croisement), // Couleur
-          p->plateau.croisement, // Un caractère de croisement
-          get_code_couleur(p->plateau.couleur_horizontal), // Couleur
-          p->plateau.horizontal, p->plateau.horizontal, p->plateau.horizontal); // 3 caracts
+      printf("%s%c%c%c%s%c%s%c%c%c%s%c%s%c%c%c\n", // ---+---+--- Par défaut
+             get_code_couleur(p->plateau.couleur_horizontal), // Couleur
+             p->plateau.horizontal, p->plateau.horizontal,
+             p->plateau.horizontal,                           // 3 caracts
+             get_code_couleur(p->plateau.couleur_croisement), // Couleur
+             p->plateau.croisement, // Un caractère de croisement
+             get_code_couleur(p->plateau.couleur_horizontal), // Couleur
+             p->plateau.horizontal, p->plateau.horizontal,
+             p->plateau.horizontal,                           // 3 caracts
+             get_code_couleur(p->plateau.couleur_croisement), // Couleur
+             p->plateau.croisement, // Un caractère de croisement
+             get_code_couleur(p->plateau.couleur_horizontal), // Couleur
+             p->plateau.horizontal, p->plateau.horizontal,
+             p->plateau.horizontal); // 3 caracts
     }
   }
 

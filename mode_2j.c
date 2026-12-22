@@ -43,7 +43,7 @@ void deux_joueurs(Partie *p) {
     // On enregistre le coup dans la partie
     p->coups[p->nb_coups++] = (Coup){tour, ligne, colonne};
 
-    afficher_grille();
+    afficher_grille(&p->personnalisation);
 
     p->etat = verifier_reussite(grille, tour, p->nb_coups);
     sauvegarder_partie(p);
