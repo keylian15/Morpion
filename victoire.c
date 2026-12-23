@@ -6,18 +6,20 @@
 #include <string.h>
 
 void afficher_resultat(Partie partie) {
-  char message_j1[256];
-  snprintf(message_j1, sizeof(message_j1), VERT "%s %s" RESET,
-           partie.personnalisation.joueurs[0].pseudo,
-           partie.personnalisation.joueurs[0].message_victoire);
+  char messages_victoire[2][256];
 
-  char message_j2[256];
-  snprintf(message_j2, sizeof(message_j2), VERT "%s %s" RESET,
-           partie.personnalisation.joueurs[1].pseudo,
-           partie.personnalisation.joueurs[1].message_victoire);
+  for (int i = 0; i < 2; i++) {
+    snprintf(messages_victoire[i], sizeof(messages_victoire[i]),
+             VERT "%s %s" RESET,
+             partie.personnalisation.joueurs[i].pseudo,
+             partie.personnalisation.joueurs[i].message_victoire);
+  }
 
-  const char *messages[] = {JAUNE_CLAIR "Match nul !" RESET, message_j1,
-                            message_j2, VERT "L'IA a gagné !" RESET};
+  const char *messages[] = {
+      JAUNE_CLAIR "Match nul !" RESET,
+      messages_victoire[0],
+      messages_victoire[1],
+      VERT "L'IA a gagné !" RESET};
 
   int result = partie.etat;
 

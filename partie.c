@@ -1,6 +1,6 @@
 #include "partie.h"
 #include "grille.h"
-#include "mode_2J.h"
+#include "mode_2j.h"
 #include "mode_IA.h"
 #include "sauvegarde.h"
 #include <stdio.h>

@@ -236,7 +236,7 @@ void afficher_joueur(const ConfigJoueur *j, int numero) {
          j->caractere, j->pseudo, j->message_victoire);
 }
 
-void menu_personnalisation_joueur(ConfigJoueur *joueur) {
+void menu_personnalisation_joueur(ConfigJoueur *joueur, int num) {
   int choix = 0;
   const char *message = "\n  " GRAS CYAN "1." RESET " Caractere\n"
                         "  " GRAS CYAN "2." RESET " Couleur\n"
@@ -248,7 +248,7 @@ void menu_personnalisation_joueur(ConfigJoueur *joueur) {
   while (1) {
     afficher_logo("Personnalisation");
     printf(GRAS JAUNE "  [ Joueur ]" RESET "\n");
-    afficher_joueur(joueur, 1);
+    afficher_joueur(joueur, num);
 
     if (!lire_int(message, &choix)) {
       if (feof(stdin))
@@ -336,11 +336,11 @@ void afficher_personnalisation(Personnalisation *p) {
       return;
     }
     case 1: { // Personnalisation joueur 1
-      menu_personnalisation_joueur(&p->joueurs[0]);
+      menu_personnalisation_joueur(&p->joueurs[0], 1);
       break;
     }
     case 2: { // Personnalisation Joueur 2
-      menu_personnalisation_joueur(&p->joueurs[1]);
+      menu_personnalisation_joueur(&p->joueurs[1], 2);
       break;
     }
     case 3: { // Personnalisation Plateau
