@@ -2,6 +2,7 @@
 #define SAUVEGARDE_H
 
 #include "partie.h"
+#include "utils.h" /* CHARGER_* */
 #include <stddef.h>
 
 /* Genere un id unique "AAAAMMJJ_HHMMSS" (suffixe _2, _3... si le fichier
@@ -13,10 +14,6 @@ int generer_id(char *id, size_t taille);
  * Retourne : 0 = ok, -1 = erreur (id vide, fichier non ouvert ou ecriture
  * echouee) */
 int sauvegarder_partie(const Partie *p);
-
-#define CHARGER_OK 0
-#define CHARGER_ABSENT -1   /* aucun fichier / dossier */
-#define CHARGER_CORROMPU -2 /* fichier illisible ou incoherent */
 
 /* Cherche l'id de la partie la plus recente dans saves/.
  * Retourne : 0 = ok (id rempli), -1 = aucune partie trouvee */

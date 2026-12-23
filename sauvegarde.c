@@ -3,9 +3,7 @@
 #include "victoire.h"
 #include <direct.h> /* _mkdir (Windows) */
 #include <dirent.h> /* opendir / readdir (MinGW) */
-#include <limits.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
@@ -77,36 +75,7 @@ int sauvegarder_partie(const Partie *p) {
   fprintf(f, "mode=%s\n", p->mode);
   fprintf(f, "etat=%d\n", p->etat);
 
-  /* Joueur 1 */
-  fprintf(f, "\nj1_caractere=%u\n",
-          (unsigned char)p->personnalisation.joueurs[0].caractere);
-  fprintf(f, "j1_couleur=%d\n", p->personnalisation.joueurs[0].couleur);
-  fprintf(f, "j1_pseudo=%s\n", p->personnalisation.joueurs[0].pseudo);
-  fprintf(f, "j1_message_victoire=%s\n",
-          p->personnalisation.joueurs[0].message_victoire);
-
-  /* Joueur 2 */
-  fprintf(f, "\nj2_caractere=%u\n",
-          (unsigned char)p->personnalisation.joueurs[1].caractere);
-  fprintf(f, "j2_couleur=%d\n", p->personnalisation.joueurs[1].couleur);
-  fprintf(f, "j2_pseudo=%s\n", p->personnalisation.joueurs[1].pseudo);
-  fprintf(f, "j2_message_victoire=%s\n",
-          p->personnalisation.joueurs[1].message_victoire);
-
-  /* Plateau */
-  fprintf(f, "\nplateau_horizontal=%u\n",
-          (unsigned char)p->personnalisation.plateau.horizontal);
-  fprintf(f, "plateau_vertical=%u\n",
-          (unsigned char)p->personnalisation.plateau.vertical);
-  fprintf(f, "plateau_croisement=%u\n",
-          (unsigned char)p->personnalisation.plateau.croisement);
-
-  fprintf(f, "plateau_couleur_horizontal=%d\n",
-          p->personnalisation.plateau.couleur_horizontal);
-  fprintf(f, "plateau_couleur_vertical=%d\n",
-          p->personnalisation.plateau.couleur_vertical);
-  fprintf(f, "plateau_couleur_croisement=%d\n",
-          p->personnalisation.plateau.couleur_croisement);
+  ecrire_personnalisation(f, &p->personnalisation);
 
   /* Coups, dans l'ordre : la ligne N de cette section = le coup N */
   for (int i = 0; i < p->nb_coups; i++)
@@ -194,99 +163,6 @@ static int rejouer_coups(Partie *p) {
   p->etat = etat;
   return 0;
 }
-/* Prochaine ligne non vide. 0 = fin de fichier */
-static int ligne_suivante(FILE *f, char *buf, size_t taille) {
-  while (fgets(buf, (int)taille, f) != NULL)
-    if (buf[0] != '\n')
-      return 1;
-  return 0;
-}
-
-/* Lit la ligne suivante et renvoie ce qui suit la clé, ou NULL */
-static char *lire_valeur(FILE *f, const char *cle, char *ligne, size_t taille) {
-  size_t n = strlen(cle);
-
-  if (!ligne_suivante(f, ligne, taille) || strncmp(ligne, cle, n) != 0)
-    return NULL;
-
-  ligne[strcspn(ligne, "\r\n")] = '\0';
-  return ligne + n;
-}
-
-static int champ_texte(FILE *f, const char *cle, char *dest, size_t taille) {
-  char ligne[256];
-  const char *v = lire_valeur(f, cle, ligne, sizeof(ligne));
-
-  if (v == NULL || strlen(v) >= taille)
-    return 0;
-
-  strcpy(dest, v);
-  return 1;
-}
-
-static int champ_entier(FILE *f, const char *cle, int min, int max, int *val) {
-  char ligne[256];
-  char *fin;
-  const char *v = lire_valeur(f, cle, ligne, sizeof(ligne));
-
-  if (v == NULL)
-    return 0;
-
-  long n = strtol(v, &fin, 10);
-  if (fin == v || *fin != '\0' || n < min || n > max)
-    return 0;
-
-  *val = (int)n;
-  return 1;
-}
-static int champ_char(FILE *f, const char *cle, char *dest) {
-  int v;
-  if (!champ_entier(f, cle, 0, UCHAR_MAX, &v))
-    return 0;
-  *dest = (char)v;
-  return 1;
-}
-
-static int champ_couleur(FILE *f, const char *cle, Couleur *dest) {
-  int v;
-  if (!champ_entier(f, cle, COULEUR_NOIR, COULEUR_BLANC, &v))
-    return 0;
-  *dest = (Couleur)v;
-  return 1;
-}
-
-static int charger_joueur(FILE *f, Partie *p, int i) {
-  char k_car[32], k_coul[32], k_pseudo[32], k_msg[32];
-  int n = i + 1;
-
-  snprintf(k_car, sizeof(k_car), "j%d_caractere=", n);
-  snprintf(k_coul, sizeof(k_coul), "j%d_couleur=", n);
-  snprintf(k_pseudo, sizeof(k_pseudo), "j%d_pseudo=", n);
-  snprintf(k_msg, sizeof(k_msg), "j%d_message_victoire=", n);
-
-  return champ_char(f, k_car, &p->personnalisation.joueurs[i].caractere) &&
-         champ_couleur(f, k_coul, &p->personnalisation.joueurs[i].couleur) &&
-         champ_texte(f, k_pseudo, p->personnalisation.joueurs[i].pseudo,
-                     sizeof(p->personnalisation.joueurs[i].pseudo)) &&
-         champ_texte(f, k_msg, p->personnalisation.joueurs[i].message_victoire,
-                     sizeof(p->personnalisation.joueurs[i].message_victoire));
-}
-
-static int charger_plateau(FILE *f, Partie *p) {
-  return champ_char(f, "plateau_horizontal=",
-                    &p->personnalisation.plateau.horizontal) &&
-         champ_char(
-             f, "plateau_vertical=", &p->personnalisation.plateau.vertical) &&
-         champ_char(f, "plateau_croisement=",
-                    &p->personnalisation.plateau.croisement) &&
-         champ_couleur(f, "plateau_couleur_horizontal=",
-                       &p->personnalisation.plateau.couleur_horizontal) &&
-         champ_couleur(f, "plateau_couleur_vertical=",
-                       &p->personnalisation.plateau.couleur_vertical) &&
-         champ_couleur(f, "plateau_couleur_croisement=",
-                       &p->personnalisation.plateau.couleur_croisement);
-}
-
 static int charger_coups(FILE *f, Partie *p) {
   char ligne[256];
   int j, l, c;
@@ -320,7 +196,6 @@ int charger_partie(const char *id, Partie *p) {
   }
 
   memset(p, 0, sizeof(*p)); //
-  initialiser_personnalisation(&p->personnalisation);
   snprintf(p->id, sizeof(p->id), "%s", cible);
   chemin_partie(chemin, sizeof(chemin), cible);
 
@@ -331,8 +206,8 @@ int charger_partie(const char *id, Partie *p) {
   /* Meme ordre que sauvegarder_partie */
   int ok = champ_texte(f, "mode=", p->mode, sizeof(p->mode)) &&
            champ_entier(f, "etat=", 0, 3, &etat_fichier) &&
-           charger_joueur(f, p, 0) && charger_joueur(f, p, 1) &&
-           charger_plateau(f, p) && charger_coups(f, p);
+           lire_personnalisation(f, &p->personnalisation) &&
+           charger_coups(f, p);
   fclose(f);
 
   if (!ok || rejouer_coups(p) != 0 || p->etat != etat_fichier)

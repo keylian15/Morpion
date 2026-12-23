@@ -2,6 +2,8 @@
 #ifndef PERSONNALISATION_H
 #define PERSONNALISATION_H
 
+#include "utils.h" /* CHARGER_*, FILE */
+
 /* ---------- Couleurs ---------- */
 
 typedef enum {
@@ -48,5 +50,15 @@ void initialiser_joueur(ConfigJoueur *j, int numero);
 void initialiser_style_plateau(StylePlateau *s);
 void afficher_personnalisation(const Personnalisation *p);
 const char *get_code_couleur(Couleur couleur);
+
+/* Bloc "cle=valeur" commun aux parties et a la config. lire : 1 = ok, 0 = ko */
+void ecrire_personnalisation(FILE *f, const Personnalisation *p);
+int lire_personnalisation(FILE *f, Personnalisation *p);
+
+/* config/personnalisation.txt
+ * charger : CHARGER_OK, CHARGER_ABSENT ou CHARGER_CORROMPU
+ * sauvegarder : 0 = ok, -1 = erreur */
+int charger_personnalisation(Personnalisation *p);
+int sauvegarder_personnalisation(const Personnalisation *p);
 
 #endif

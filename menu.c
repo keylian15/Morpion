@@ -68,6 +68,10 @@ void afficher_menu(void) {
       "  " GRAS CYAN "7." RESET " Quitter " FAIBLE GRIS
       "(valable à tout moment)" RESET "\n\n" GRAS CYAN "Choix : " RESET;
 
+  /* Chargee une seule fois, au lancement */
+  Personnalisation perso;
+  initialiser_personnalisation(&perso);
+
   while (1) {
     afficher_logo("");
 
@@ -103,7 +107,7 @@ void afficher_menu(void) {
                                                 : "ia_mid";
 
         // On initialise la partie
-        if (initialiser_partie(&p, mode) != 0)
+        if (initialiser_partie(&p, mode, &perso) != 0)
           printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera "
                        "pas enregistrée.\n" RESET);
 
@@ -154,9 +158,7 @@ void afficher_menu(void) {
     }
     case 5: { // Options et personnalisation
       afficher_logo("Personnalisation");
-      Partie p;
-      initialiser_personnalisation(&p.personnalisation);
-      afficher_personnalisation(&p.personnalisation);
+      afficher_personnalisation(&perso);
       break;
     }
     case 6: { // Aide et règles

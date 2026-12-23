@@ -1,5 +1,7 @@
 #include "couleurs.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #ifdef _WIN32
 #include <conio.h>
@@ -140,4 +142,52 @@ void afficher_logo(const char *msg) {
          gauche, "", titre, droite, "");
   printf(GRAS CYAN "╚══════════════════════════════════════════════╝" RESET
                    "\n\n");
+}
+
+/* ========== Lecture de fichiers "cle=valeur" ========== */
+
+/* Prochaine ligne non vide. 0 = fin de fichier */
+int ligne_suivante(FILE *f, char *buf, size_t taille) {
+  while (fgets(buf, (int)taille, f) != NULL)
+    if (buf[0] != '\n')
+      return 1;
+  return 0;
+}
+
+/* Lit la ligne suivante et renvoie ce qui suit la clé, ou NULL */
+static char *lire_valeur(FILE *f, const char *cle, char *ligne, size_t taille) {
+  size_t n = strlen(cle);
+
+  if (!ligne_suivante(f, ligne, taille) || strncmp(ligne, cle, n) != 0)
+    return NULL;
+
+  ligne[strcspn(ligne, "\r\n")] = '\0';
+  return ligne + n;
+}
+
+int champ_texte(FILE *f, const char *cle, char *dest, size_t taille) {
+  char ligne[256];
+  const char *v = lire_valeur(f, cle, ligne, sizeof(ligne));
+
+  if (v == NULL || strlen(v) >= taille)
+    return 0;
+
+  strcpy(dest, v);
+  return 1;
+}
+
+int champ_entier(FILE *f, const char *cle, int min, int max, int *val) {
+  char ligne[256];
+  char *fin;
+  const char *v = lire_valeur(f, cle, ligne, sizeof(ligne));
+
+  if (v == NULL)
+    return 0;
+
+  long n = strtol(v, &fin, 10);
+  if (fin == v || *fin != '\0' || n < min || n > max)
+    return 0;
+
+  *val = (int)n;
+  return 1;
 }

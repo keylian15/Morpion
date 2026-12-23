@@ -22,7 +22,8 @@ typedef struct {
 /* Initialise une nouvelle partie et cree son fichier de sauvegarde.
  * Retourne : 0 = ok, -1 = erreur (id impossible, dossier ou fichier non cree)
  */
-int initialiser_partie(Partie *p, const char *mode);
+int initialiser_partie(Partie *p, const char *mode,
+                       const Personnalisation *perso);
 void relancer_partie(Partie *p);
 
 #endif
