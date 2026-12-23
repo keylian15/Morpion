@@ -134,7 +134,9 @@ static int lire_plateau(FILE *f, StylePlateau *s) {
 
 int lire_personnalisation(FILE *f, Personnalisation *p) {
   return lire_joueur(f, &p->joueurs[0], 1) &&
-         lire_joueur(f, &p->joueurs[1], 2) && lire_plateau(f, &p->plateau);
+         lire_joueur(f, &p->joueurs[1], 2) &&
+         p->joueurs[0].caractere != p->joueurs[1].caractere &&
+         lire_plateau(f, &p->plateau);
 }
 
 /* ---------- Fichier par defaut ---------- */
@@ -236,7 +238,8 @@ void afficher_joueur(const ConfigJoueur *j, int numero) {
          j->caractere, j->pseudo, j->message_victoire);
 }
 
-void menu_personnalisation_joueur(ConfigJoueur *joueur, int num) {
+void menu_personnalisation_joueur(ConfigJoueur *joueur, int num,
+                                  char interdit) {
   int choix = 0;
   const char *message = "\n  " GRAS CYAN "1." RESET " Caractere\n"
                         "  " GRAS CYAN "2." RESET " Couleur\n"
@@ -265,7 +268,7 @@ void menu_personnalisation_joueur(ConfigJoueur *joueur, int num) {
       return;
 
     case 1:
-      modifier_caractere(&joueur->caractere);
+      modifier_caractere(&joueur->caractere, interdit);
       break;
 
     case 2:
@@ -336,11 +339,11 @@ void afficher_personnalisation(Personnalisation *p) {
       return;
     }
     case 1: { // Personnalisation joueur 1
-      menu_personnalisation_joueur(&p->joueurs[0], 1);
+      menu_personnalisation_joueur(&p->joueurs[0], 1, p->joueurs[1].caractere);
       break;
     }
     case 2: { // Personnalisation Joueur 2
-      menu_personnalisation_joueur(&p->joueurs[1], 2);
+      menu_personnalisation_joueur(&p->joueurs[1], 2, p->joueurs[0].caractere);
       break;
     }
     case 3: { // Personnalisation Plateau
@@ -382,7 +385,7 @@ void modifier_couleur(Couleur *c) {
   while (1) {
     if (!lire_int(message, &couleur)) {
       if (feof(stdin)) { /* Fin d'entree, Ctrl+D ou Ctrl+Z */
-        break;
+        return;
       }
 
       afficher_message_compte_a_rebours(
@@ -411,7 +414,7 @@ void modifier_pseudo(ConfigJoueur *joueur) {
   while (1) {
     if (!lire_chaine(message, pseudo, sizeof(pseudo))) {
       if (feof(stdin)) { /* Fin d'entree, Ctrl+D ou Ctrl+Z */
-        break;
+        return;
       }
 
       afficher_message_compte_a_rebours(
@@ -438,6 +441,10 @@ void modifier_message_victoire(ConfigJoueur *joueur) {
 
   while (1) {
     if (!lire_chaine(message, message_victoire, sizeof(message_victoire))) {
+      if (feof(stdin)) { /* Fin d'entree, Ctrl+D ou Ctrl+Z */
+        break;
+      }
+
       afficher_message_compte_a_rebours(
           ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
       continue;
@@ -454,29 +461,36 @@ void modifier_message_victoire(ConfigJoueur *joueur) {
   strcpy(joueur->message_victoire, message_victoire);
 };
 
-void modifier_caractere(char *caractere) {
+void modifier_caractere(char *caractere, char interdit) {
   char saisie;
   const char *message =
       "\nNouveau caractère " FAIBLE GRIS "(0 : retour): " RESET;
 
   while (1) {
     if (!lire_char(message, &saisie)) {
+      if (feof(stdin)) /* Fin d'entree, Ctrl+D ou Ctrl+Z */
+        return;
+
       afficher_message_compte_a_rebours(
           ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
       continue;
     }
-    break;
-  }
 
-  if (saisie == '0')
+    if (saisie == '0')
+      return;
+
+    if (saisie == '7')
+      quitter_jeu();
+
+    if (saisie == interdit) {
+      afficher_message_compte_a_rebours(
+          ROUGE "Symbole déjà pris par l'autre joueur." RESET, 2);
+      continue;
+    }
+
+    *caractere = saisie;
     return;
-
-  if (saisie == '7') {
-    quitter_jeu();
-    return;
   }
-
-  *caractere = saisie;
 }
 
 void menu_personnalisation_plateau(StylePlateau *p) {
@@ -509,7 +523,7 @@ void menu_personnalisation_plateau(StylePlateau *p) {
       return;
 
     case 1: // Caract Horizontal
-      modifier_caractere(&p->horizontal);
+      modifier_caractere(&p->horizontal, '\0');
       break;
 
     case 2: // Couleur Horizontal
@@ -517,7 +531,7 @@ void menu_personnalisation_plateau(StylePlateau *p) {
       break;
 
     case 3: // Caract Verticale
-      modifier_caractere(&p->vertical);
+      modifier_caractere(&p->vertical, '\0');
       break;
 
     case 4: // Couleur Verticale
@@ -525,7 +539,7 @@ void menu_personnalisation_plateau(StylePlateau *p) {
       break;
 
     case 5: // Caract Croisement
-      modifier_caractere(&p->croisement);
+      modifier_caractere(&p->croisement, '\0');
       break;
 
     case 6: // Couleur Croisement

@@ -52,10 +52,11 @@ void initialiser_style_plateau(StylePlateau *s);
 void afficher_personnalisation(Personnalisation *p);
 void afficher_plateau(const StylePlateau *p);
 void afficher_joueur(const ConfigJoueur *j, int numero);
-void menu_personnalisation_joueur(ConfigJoueur *joueur);
+void menu_personnalisation_joueur(ConfigJoueur *joueur, int num, char interdit);
 void modifier_couleur(Couleur *c);
 void modifier_pseudo(ConfigJoueur *joueur);
-void modifier_caractere(char *caractere);
+/* interdit : symbole refuse ('\0' = aucun) */
+void modifier_caractere(char *caractere, char interdit);
 void modifier_message_victoire(ConfigJoueur *joueur);
 void menu_personnalisation_plateau(StylePlateau *p);
 const char *get_code_couleur(Couleur couleur);
