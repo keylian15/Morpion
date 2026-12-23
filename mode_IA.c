@@ -38,7 +38,7 @@ void partie_contre_ia(Partie *p, int niveau) {
       grille[ligne - 1][colonne - 1] = symbole;
     } else {
       if (niveau == 2)
-        jouer_ia_moyenne(symbole, &ligne, &colonne);
+        jouer_ia_moyenne(symbole, &ligne, &colonne, &p->personnalisation);
       else
         jouer_ia_facile(symbole, &ligne, &colonne);
     }

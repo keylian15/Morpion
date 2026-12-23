@@ -16,7 +16,6 @@ void quitter_jeu(void) {
   exit(0);
 }
 
-
 /* Fonction pour vider la ligne, jette les caractères jusqu'au prochain retour à
  * la ligne */
 static void vider_ligne(void) {
