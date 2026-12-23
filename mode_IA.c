@@ -1,7 +1,7 @@
 #include "IA.h"
 #include "couleurs.h"
 #include "grille.h"
-#include "jeu.h"
+
 #include "partie.h"
 #include "sauvegarde.h"
 #include "victoire.h"

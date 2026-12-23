@@ -1,7 +1,6 @@
 #include "couleurs.h"
 #include "grille.h"
 #include "historique.h"
-#include "jeu.h"
 #include "mode_2j.h"
 #include "mode_IA.h"
 #include "partie.h"

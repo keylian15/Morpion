@@ -10,6 +10,13 @@
 
 // ========== Fonctions utilitaires ==========
 
+/* Quitte le jeu simplement. */
+void quitter_jeu(void) {
+  printf("Fermeture du jeu. Merci d'avoir joué !\n");
+  exit(0);
+}
+
+
 /* Fonction pour vider la ligne, jette les caractères jusqu'au prochain retour à
  * la ligne */
 static void vider_ligne(void) {
@@ -93,6 +100,32 @@ int lire_chaine(const char *msg, char *val, int taille) {
     return 0;
   }
   return 1;
+}
+
+/* Fonction pour lire la case du morpion (ligne et colonne entre 1 et 3)*/
+int lire_case(int *ligne, int *colonne) {
+  if (!lire_int("Entrez la ligne (1-3) : ", ligne)) {
+    return 0;
+  }
+
+  if (*ligne == 7) {
+    quitter_jeu();
+  }
+  if (*ligne < 1 || *ligne > 3) {
+    return 0;
+  }
+
+  if (!lire_int("Entrez la colonne (1-3) : ", colonne)) {
+    return 0; // Retourne 0 si la valeur entrée n'est pas un entier
+  }
+
+  if (*colonne == 7) {
+    quitter_jeu(); // Quitte le jeu si l'utilisateur entre 7
+  }
+  if (*colonne < 1 || *colonne > 3) {
+    return 0;
+  }
+  return 1; // Retourne 1 si la lecture est réussie
 }
 
 /* Initialise la console pour permettre l'affichage des couleurs ANSI sur

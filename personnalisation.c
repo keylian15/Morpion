@@ -1,6 +1,6 @@
 #include "personnalisation.h"
 #include "couleurs.h"
-#include "jeu.h"
+
 #include <direct.h> /* _mkdir (Windows) */
 #include <limits.h>
 #include <stdio.h>

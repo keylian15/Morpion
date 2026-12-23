@@ -12,6 +12,7 @@
 int lire_int(const char *msg, int *val);
 int lire_char(const char *msg, char *val);
 int lire_chaine(const char *msg, char *val, int taille);
+int lire_case(int *ligne, int *colonne);
 void init_console(void);
 void afficher_message_compte_a_rebours(const char *msg, int duree);
 void afficher_logo(const char *msg);
@@ -22,5 +23,7 @@ int ligne_suivante(FILE *f, char *buf, size_t taille);
 /* Lisent la ligne "cle=valeur" suivante. 1 = ok, 0 = absente ou invalide */
 int champ_texte(FILE *f, const char *cle, char *dest, size_t taille);
 int champ_entier(FILE *f, const char *cle, int min, int max, int *val);
+
+void quitter_jeu(void);
 
 #endif
