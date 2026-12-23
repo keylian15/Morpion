@@ -16,8 +16,8 @@ void afficher_resultat(Partie partie) {
            partie.personnalisation.joueurs[1].pseudo,
            partie.personnalisation.joueurs[1].message_victoire);
 
-  const char *messages[] = {
-      JAUNE_CLAIR "Match nul !" RESET, message_j1, message_j2, VERT "L'IA a gagné !" RESET};
+  const char *messages[] = {JAUNE_CLAIR "Match nul !" RESET, message_j1,
+                            message_j2, VERT "L'IA a gagné !" RESET};
 
   int result = partie.etat;
 
