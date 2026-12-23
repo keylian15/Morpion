@@ -80,7 +80,7 @@ void afficher_menu(void) {
       if (feof(stdin)) // Fin d'entree, ctrl+D ou ctrl+Z
         break;
       afficher_message_compte_a_rebours(
-          ROUGE "\nChoix invalide. Veuillez réessayer." RESET, 1);
+          ROUGE "Choix invalide. Veuillez réessayer." RESET, 2);
       choix = 0;
       continue;
     }
@@ -157,7 +157,6 @@ void afficher_menu(void) {
       break;
     }
     case 5: { // Options et personnalisation
-      afficher_logo("Personnalisation");
       afficher_personnalisation(&perso);
       break;
     }
@@ -171,7 +170,7 @@ void afficher_menu(void) {
     }
     default: { // Default
       afficher_message_compte_a_rebours(
-          ROUGE "\nChoix invalide. Veuillez réessayer." RESET, 2);
+          ROUGE "Choix invalide. Veuillez réessayer." RESET, 2);
       break;
     }
     }

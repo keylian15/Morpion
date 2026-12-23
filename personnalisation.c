@@ -1,5 +1,6 @@
 #include "personnalisation.h"
 #include "couleurs.h"
+#include "jeu.h"
 #include <direct.h> /* _mkdir (Windows) */
 #include <limits.h>
 #include <stdio.h>
@@ -184,48 +185,330 @@ void initialiser_personnalisation(Personnalisation *p) {
     sauvegarder_personnalisation(p);
 }
 
-void afficher_personnalisation(const Personnalisation *p) {
-  if (p == NULL) {
+void reinitialiser_personnalisation(Personnalisation *p) {
+  if (p == NULL)
     return;
-  }
 
-  /* Afficher les informations des joueurs */
-  for (int i = 0; i < 2; i++) {
-    printf("Joueur %d : %s'%c'" RESET " | Pseudo : %s"
-           " | Message victoire : %s" RESET "\n",
-           i + 1, get_code_couleur(p->joueurs[i].couleur),
-           p->joueurs[i].caractere, p->joueurs[i].pseudo,
-           p->joueurs[i].message_victoire);
-  }
+  initialiser_joueur(&p->joueurs[0], 1);
+  initialiser_joueur(&p->joueurs[1], 2);
+  initialiser_style_plateau(&p->plateau);
 
-  /* Afficher les informations du plateau */
-  printf("\nExemple de plateau avec les caractères choisis :\n");
+  sauvegarder_personnalisation(p);
+}
+
+/* Afficher les informations du plateau */
+void afficher_plateau(const StylePlateau *p) {
+
+  printf(GRAS JAUNE "  [ Plateau ]" RESET "\n");
 
   for (int ligne = 0; ligne < 3; ligne++) {
-    printf(" %s %s%c%s %s %s%c%s %s \n", " ",
-           get_code_couleur(p->plateau.couleur_vertical), p->plateau.vertical,
-           RESET, " ", get_code_couleur(p->plateau.couleur_vertical),
-           p->plateau.vertical, RESET, " ");
+    printf("   %s %s%c%s %s %s%c%s %s \n", " ",
+           get_code_couleur(p->couleur_vertical), p->vertical, RESET, " ",
+           get_code_couleur(p->couleur_vertical), p->vertical, RESET, " ");
 
     if (ligne < 2) {
-      printf("%s%c%c%c%s%c%s%c%c%c%s%c%s%c%c%c\n", // ---+---+--- Par défaut
-             get_code_couleur(p->plateau.couleur_horizontal), // Couleur
-             p->plateau.horizontal, p->plateau.horizontal,
-             p->plateau.horizontal,                           // 3 caracts
-             get_code_couleur(p->plateau.couleur_croisement), // Couleur
-             p->plateau.croisement, // Un caractère de croisement
-             get_code_couleur(p->plateau.couleur_horizontal), // Couleur
-             p->plateau.horizontal, p->plateau.horizontal,
-             p->plateau.horizontal,                           // 3 caracts
-             get_code_couleur(p->plateau.couleur_croisement), // Couleur
-             p->plateau.croisement, // Un caractère de croisement
-             get_code_couleur(p->plateau.couleur_horizontal), // Couleur
-             p->plateau.horizontal, p->plateau.horizontal,
-             p->plateau.horizontal); // 3 caracts
+      printf("  %s%c%c%c%s%c%s%c%c%c%s%c%s%c%c%c\n",  // ---+---+--- Par défaut
+             get_code_couleur(p->couleur_horizontal), // Couleur
+             p->horizontal, p->horizontal,
+             p->horizontal,                           // 3 caracts
+             get_code_couleur(p->couleur_croisement), // Couleur
+             p->croisement, // Un caractère de croisement
+             get_code_couleur(p->couleur_horizontal), // Couleur
+             p->horizontal, p->horizontal,
+             p->horizontal,                           // 3 caracts
+             get_code_couleur(p->couleur_croisement), // Couleur
+             p->croisement, // Un caractère de croisement
+             get_code_couleur(p->couleur_horizontal), // Couleur
+             p->horizontal, p->horizontal,
+             p->horizontal); // 3 caracts
     }
   }
 
   printf("\n" RESET);
+}
+
+/* Afficher les informations d'un joueur */
+void afficher_joueur(const ConfigJoueur *j, int numero) {
+
+  printf("  %s•" RESET " Joueur %d : %s'%c'" RESET " | Pseudo : %s"
+         " | Message victoire : %s" RESET "\n",
+         get_code_couleur(j->couleur), numero, get_code_couleur(j->couleur),
+         j->caractere, j->pseudo, j->message_victoire);
+}
+
+void menu_personnalisation_joueur(ConfigJoueur *joueur) {
+  int choix = 0;
+  const char *message = "\n  " GRAS CYAN "1." RESET " Caractere\n"
+                        "  " GRAS CYAN "2." RESET " Couleur\n"
+                        "  " GRAS CYAN "3." RESET " Pseudo\n"
+                        "  " GRAS CYAN "4." RESET " Message de victoire\n"
+                        "  " GRAS CYAN "0." RESET " Retour\n"
+                        "\n" GRAS CYAN "Choix : " RESET;
+
+  while (1) {
+    afficher_logo("Personnalisation");
+    printf(GRAS JAUNE "  [ Joueur ]" RESET "\n");
+    afficher_joueur(joueur, 1);
+
+    if (!lire_int(message, &choix)) {
+      if (feof(stdin))
+        return;
+
+      afficher_message_compte_a_rebours(
+          ROUGE "Choix invalide. Veuillez réessayer." RESET, 2);
+      choix = 0;
+      continue;
+    }
+
+    switch (choix) {
+    case 0:
+      return;
+
+    case 1:
+      modifier_caractere(&joueur->caractere);
+      break;
+
+    case 2:
+      modifier_couleur(&joueur->couleur);
+      break;
+
+    case 3:
+      modifier_pseudo(joueur);
+      break;
+
+    case 4:
+      modifier_message_victoire(joueur);
+      break;
+
+    case 7:
+      quitter_jeu();
+      break;
+
+    default:
+      afficher_message_compte_a_rebours(ROUGE "Choix invalide." RESET, 2);
+      break;
+    }
+  }
+}
+
+/* Afficher les informations de personnalisation */
+void afficher_personnalisation(Personnalisation *p) {
+  if (p == NULL) {
+    return;
+  }
+
+  int choix = 0;
+  const char *message =
+      "  " GRAS CYAN "1." RESET " Joueur n°1\n"
+      "  " GRAS CYAN "2." RESET " Joueur n°2\n"
+      "  " GRAS CYAN "3." RESET " Plateau\n"
+      "  " GRAS CYAN "4." RESET " Réinitialiser\n"
+      "  " GRAS CYAN "0." RESET " Retour" FAIBLE GRIS
+      " (Sauvegarde automatiquement)\n" RESET "\n" GRAS CYAN "Choix : " RESET;
+
+  while (1) {
+    afficher_logo("Personnalisation");
+
+    // Afficher les informations des joueurs
+    printf(GRAS JAUNE "  [ Joueurs ]" RESET "\n");
+    afficher_joueur(&p->joueurs[0], 1);
+    afficher_joueur(&p->joueurs[1], 2);
+
+    printf("\n");
+
+    // Afficher les informations du plateau
+    afficher_plateau(&p->plateau);
+
+    if (!lire_int(message, &choix)) // Lire le choix de l'utilisateur
+    {
+      if (feof(stdin)) // Fin d'entree, ctrl+D ou ctrl+Z
+        break;
+      afficher_message_compte_a_rebours(
+          ROUGE "Choix invalide. Veuillez réessayer." RESET, 2);
+      choix = 0;
+      continue;
+    }
+
+    switch (choix) {
+    case 0: { // Retour menu
+      sauvegarder_personnalisation(p);
+      afficher_message_compte_a_rebours("Sauvegarde en cours...", 3);
+      return;
+    }
+    case 1: { // Personnalisation joueur 1
+      menu_personnalisation_joueur(&p->joueurs[0]);
+      break;
+    }
+    case 2: { // Personnalisation Joueur 2
+      menu_personnalisation_joueur(&p->joueurs[1]);
+      break;
+    }
+    case 3: { // Personnalisation Plateau
+      menu_personnalisation_plateau(&p->plateau);
+      break;
+    }
+    case 4: {
+      reinitialiser_personnalisation(p);
+      break;
+    }
+    case 7: { // Quitter le jeu
+      quitter_jeu();
+      break;
+    }
+    default: { // Default
+      afficher_message_compte_a_rebours(
+          ROUGE "Choix invalide. Veuillez réessayer." RESET, 2);
+      break;
+    }
+    }
+  }
 
   afficher_message_compte_a_rebours("Retour menu...", 10);
+}
+
+void modifier_couleur(Couleur *c) {
+
+  int couleur;
+  const char *message =
+      "\n  " GRAS CYAN "1." RESET " " ROUGE "Rouge" RESET "\n"
+      "  " GRAS CYAN "2." RESET " " VERT "Vert" RESET "\n"
+      "  " GRAS CYAN "3." RESET " " JAUNE "Jaune" RESET "\n"
+      "  " GRAS CYAN "4." RESET " " BLEU "Bleu" RESET "\n"
+      "  " GRAS CYAN "5." RESET " " MAGENTA "Magenta" RESET "\n"
+      "  " GRAS CYAN "6." RESET " " CYAN "Cyan" RESET "\n"
+      "  " GRAS CYAN "7." RESET " " BLANC "Blanc" RESET "\n"
+      "  " GRAS CYAN "0." RESET " Annuler\n\n" GRAS CYAN "Choix : " RESET;
+
+  while (!lire_int(message, &couleur)) {
+    afficher_message_compte_a_rebours(
+        ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+  }
+
+  if (couleur == 0) {
+    return;
+  }
+
+  *c = couleur;
+};
+
+void modifier_pseudo(ConfigJoueur *joueur) {
+  char pseudo[32];
+  char *message = "\nNouveau pseudo " FAIBLE GRIS "(0 : retour): " RESET;
+
+  while (!lire_chaine(message, pseudo, sizeof(pseudo))) {
+    afficher_message_compte_a_rebours(
+        ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+  }
+
+  if (strcmp(pseudo, "0") == 0) {
+    return;
+  } else if (strcmp(pseudo, "7") == 0) {
+    quitter_jeu();
+  };
+
+  strcpy(joueur->pseudo, pseudo);
+}
+
+void modifier_message_victoire(ConfigJoueur *joueur) {
+  char message_victoire[32];
+  char *message =
+      "\nNouveau message de victoire " FAIBLE GRIS "(0 : retour): " RESET;
+
+  while (!lire_chaine(message, message_victoire, sizeof(message_victoire))) {
+    afficher_message_compte_a_rebours(
+        ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+  }
+
+  if (strcmp(message_victoire, "0") == 0) {
+    return;
+  } else if (strcmp(message_victoire, "7") == 0) {
+    quitter_jeu();
+  };
+
+  strcpy(joueur->message_victoire, message_victoire);
+};
+
+void modifier_caractere(char *caractere) {
+  char saisie;
+  const char *message =
+      "\nNouveau caractère " FAIBLE GRIS "(0 : retour): " RESET;
+
+  while (!lire_char(message, &saisie)) {
+    afficher_message_compte_a_rebours(
+        ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+  }
+
+  if (saisie == '0')
+    return;
+
+  if (saisie == '7') {
+    quitter_jeu();
+    return;
+  }
+
+  *caractere = saisie;
+}
+
+void menu_personnalisation_plateau(StylePlateau *p) {
+  int choix = 0;
+  const char *message = "  " GRAS CYAN "1." RESET " Caractère horizontal\n"
+                        "  " GRAS CYAN "2." RESET " Couleur horizontal\n"
+                        "  " GRAS CYAN "3." RESET " Caractère vertical\n"
+                        "  " GRAS CYAN "4." RESET " Couleur vertical\n"
+                        "  " GRAS CYAN "5." RESET " Caractère croisement\n"
+                        "  " GRAS CYAN "6." RESET " Couleur croisement\n"
+                        "  " GRAS CYAN "0." RESET " Retour\n"
+                        "\n" GRAS CYAN "Choix : " RESET;
+
+  while (1) {
+    afficher_logo("Personnalisation");
+    afficher_plateau(p);
+
+    if (!lire_int(message, &choix)) {
+      if (feof(stdin))
+        return;
+
+      afficher_message_compte_a_rebours(
+          ROUGE "Choix invalide. Veuillez réessayer." RESET, 2);
+      choix = 0;
+      continue;
+    }
+
+    switch (choix) {
+    case 0: // Retour
+      return;
+
+    case 1: // Caract Horizontal
+      modifier_caractere(&p->horizontal);
+      break;
+
+    case 2: // Couleur Horizontal
+      modifier_couleur(&p->couleur_horizontal);
+      break;
+
+    case 3: // Caract Verticale
+      modifier_caractere(&p->vertical);
+      break;
+
+    case 4: // Couleur Verticale
+      modifier_couleur(&p->couleur_vertical);
+      break;
+
+    case 5: // Caract Croisement
+      modifier_caractere(&p->croisement);
+      break;
+
+    case 6: // Couleur Croisement
+      modifier_couleur(&p->couleur_croisement);
+      break;
+
+    case 7:
+      quitter_jeu();
+      break;
+
+    default:
+      afficher_message_compte_a_rebours(ROUGE "Choix invalide." RESET, 2);
+      break;
+    }
+  }
 }

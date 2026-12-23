@@ -10,6 +10,8 @@
 #define CHARGER_CORROMPU -2 /* fichier illisible ou incoherent */
 
 int lire_int(const char *msg, int *val);
+int lire_char(const char *msg, char *val);
+int lire_chaine(const char *msg, char *val, int taille);
 void init_console(void);
 void afficher_message_compte_a_rebours(const char *msg, int duree);
 void afficher_logo(const char *msg);

@@ -53,17 +53,59 @@ int lire_int(const char *msg, int *val) {
   return 1;
 }
 
+int lire_char(const char *msg, char *val) {
+  printf("%s", msg);
+
+  if (scanf(" %c", val) != 1) {
+    if (!feof(stdin))
+      vider_ligne();
+    return 0;
+  }
+
+  char reste;
+  if (scanf("%c", &reste) == 1 && reste != '\n') {
+    vider_ligne();
+    return 0;
+  }
+  return 1;
+}
+
+int lire_chaine(const char *msg, char *val, int taille) {
+  printf("%s", msg);
+
+  if (fgets(val, taille, stdin) == NULL) {
+    return 0;
+  }
+
+  /* Vérifie si le retour à la ligne a été lu */
+  char *fin = strchr(val, '\n');
+
+  if (fin != NULL) {
+    *fin = '\0';
+  } else {
+    /* La saisie dépasse la taille autorisée */
+    vider_ligne();
+    return 0;
+  }
+
+  /* Refuse une chaîne vide */
+  if (val[0] == '\0') {
+    return 0;
+  }
+  return 1;
+}
+
 /* Initialise la console pour permettre l'affichage des couleurs ANSI sur
  * Windows ainsi que les caractères spéciaux */
 void init_console(void) {
 #ifdef _WIN32
-  SetConsoleOutputCP(CP_UTF8); /* accents en UTF-8 */
+  SetConsoleCP(CP_UTF8);       /* accents saisis au clavier */
+  SetConsoleOutputCP(CP_UTF8); /* accents affichés */
 
   HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
   DWORD mode = 0;
   if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode))
-    SetConsoleMode(
-        h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING); /* couleurs ANSI */
+    SetConsoleMode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
 #endif
 }
 
