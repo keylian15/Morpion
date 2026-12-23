@@ -379,25 +379,47 @@ void modifier_couleur(Couleur *c) {
       "  " GRAS CYAN "7." RESET " " BLANC "Blanc" RESET "\n"
       "  " GRAS CYAN "0." RESET " Annuler\n\n" GRAS CYAN "Choix : " RESET;
 
-  while (!lire_int(message, &couleur)) {
-    afficher_message_compte_a_rebours(
-        ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+  while (1) {
+    if (!lire_int(message, &couleur)) {
+      if (feof(stdin)) { /* Fin d'entree, Ctrl+D ou Ctrl+Z */
+        break;
+      }
+
+      afficher_message_compte_a_rebours(
+          ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+      continue;
+    }
+
+    break;
   }
 
   if (couleur == 0) {
     return;
   }
+  if (couleur < 1 || couleur > COULEUR_BLANC) {
+    return;
+  }
 
   *c = couleur;
+  return;
 };
 
 void modifier_pseudo(ConfigJoueur *joueur) {
   char pseudo[32];
   char *message = "\nNouveau pseudo " FAIBLE GRIS "(0 : retour): " RESET;
 
-  while (!lire_chaine(message, pseudo, sizeof(pseudo))) {
-    afficher_message_compte_a_rebours(
-        ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+  while (1) {
+    if (!lire_chaine(message, pseudo, sizeof(pseudo))) {
+      if (feof(stdin)) { /* Fin d'entree, Ctrl+D ou Ctrl+Z */
+        break;
+      }
+
+      afficher_message_compte_a_rebours(
+          ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+      continue;
+    }
+
+    break;
   }
 
   if (strcmp(pseudo, "0") == 0) {
@@ -410,13 +432,17 @@ void modifier_pseudo(ConfigJoueur *joueur) {
 }
 
 void modifier_message_victoire(ConfigJoueur *joueur) {
-  char message_victoire[32];
+  char message_victoire[128];
   char *message =
       "\nNouveau message de victoire " FAIBLE GRIS "(0 : retour): " RESET;
 
-  while (!lire_chaine(message, message_victoire, sizeof(message_victoire))) {
-    afficher_message_compte_a_rebours(
-        ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+  while (1) {
+    if (!lire_chaine(message, message_victoire, sizeof(message_victoire))) {
+      afficher_message_compte_a_rebours(
+          ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+      continue;
+    }
+    break;
   }
 
   if (strcmp(message_victoire, "0") == 0) {
@@ -433,9 +459,13 @@ void modifier_caractere(char *caractere) {
   const char *message =
       "\nNouveau caractère " FAIBLE GRIS "(0 : retour): " RESET;
 
-  while (!lire_char(message, &saisie)) {
-    afficher_message_compte_a_rebours(
-        ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+  while (1) {
+    if (!lire_char(message, &saisie)) {
+      afficher_message_compte_a_rebours(
+          ROUGE "Saisie invalide. Veuillez réessayer." RESET, 2);
+      continue;
+    }
+    break;
   }
 
   if (saisie == '0')
