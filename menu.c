@@ -60,8 +60,8 @@ void afficher_menu(void) {
   int choix = 0;
   const char *message =
       "  " GRAS CYAN "1." RESET " Nouvelle partie\n"
-      "  " GRAS CYAN "2." RESET " Charger une partie sauvegardée\n"
-      "  " GRAS CYAN "3." RESET " Re-visualiser une partie terminée\n"
+      "  " GRAS CYAN "2." RESET " Reprendre la dernière partie\n"
+      "  " GRAS CYAN "3." RESET " Charger une partie sauvegardée\n"
       "  " GRAS CYAN "4." RESET " Statistiques\n"
       "  " GRAS CYAN "5." RESET " Options et personnalisation\n"
       "  " GRAS CYAN "6." RESET " Aide et règles\n"
