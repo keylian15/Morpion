@@ -73,9 +73,9 @@ int sauvegarder_partie(const Partie *p) {
 
   /* En-tete */
   fprintf(f, "mode=%s\n", p->mode);
-  fprintf(f, "j1=%c\n", p->j1);
-  fprintf(f, "j2=%c\n", p->j2);
   fprintf(f, "etat=%d\n", p->etat);
+
+  ecrire_personnalisation(f, &p->personnalisation);
 
   /* Coups, dans l'ordre : la ligne N de cette section = le coup N */
   for (int i = 0; i < p->nb_coups; i++)
@@ -148,7 +148,9 @@ static int rejouer_coups(Partie *p) {
       return -1;
 
     /* On pose le symbole du joueur (les symboles sont dans l'en-tete) */
-    grille[c->ligne - 1][c->colonne - 1] = (c->joueur == 1) ? p->j1 : p->j2;
+    grille[c->ligne - 1][c->colonne - 1] =
+        (c->joueur == 1) ? p->personnalisation.joueurs[0].caractere
+                         : p->personnalisation.joueurs[1].caractere;
 
     /* Meme verification qu'en jeu normal */
     etat = verifier_reussite(grille, c->joueur, i + 1);
@@ -161,6 +163,17 @@ static int rejouer_coups(Partie *p) {
   p->etat = etat;
   return 0;
 }
+static int charger_coups(FILE *f, Partie *p) {
+  char ligne[256];
+  int j, l, c;
+
+  while (ligne_suivante(f, ligne, sizeof(ligne))) {
+    if (p->nb_coups >= 9 || sscanf(ligne, "%d %d %d", &j, &l, &c) != 3)
+      return 0;
+    p->coups[p->nb_coups++] = (Coup){j, l, c};
+  }
+  return 1;
+}
 
 /* Charge une partie depuis saves/<id>.txt (id == NULL : la derniere).
  * Apres un chargement reussi : p est rempli, la grille globale est
@@ -168,73 +181,36 @@ static int rejouer_coups(Partie *p) {
  * Retourne : CHARGER_OK, CHARGER_ABSENT (pas de fichier)
  *            ou CHARGER_CORROMPU (fichier illisible ou incoherent) */
 int charger_partie(const char *id, Partie *p) {
-  char cible[32]; /* id de la partie a charger */
+  char cible[32];
   char chemin[64];
-  char ligne[64]; /* ligne courante du fichier */
-  int a_mode = 0, a_j1 = 0, a_j2 = 0, a_etat = 0; /* champs d'en-tete trouves */
-  int etat_fichier = 0; /* etat ecrit dans le fichier */
+  int etat_fichier;
 
-  /* Copie locale de l'id : l'appelant peut passer p->id, que le memset efface
-   */
+  if (p == NULL)
+    return CHARGER_CORROMPU;
+
   if (id == NULL) {
     if (derniere_partie(cible, sizeof(cible)) != 0)
       return CHARGER_ABSENT;
-  } else
+  } else {
     snprintf(cible, sizeof(cible), "%s", id);
+  }
 
-  memset(p, 0, sizeof(*p));
-  snprintf(p->id, sizeof(p->id), "%s",
-           cible); /* la reprise reecrira ce fichier */
-
+  memset(p, 0, sizeof(*p)); //
+  snprintf(p->id, sizeof(p->id), "%s", cible);
   chemin_partie(chemin, sizeof(chemin), cible);
+
   FILE *f = fopen(chemin, "r");
   if (f == NULL)
     return CHARGER_ABSENT;
 
-  /* Lecture ligne par ligne : en-tete (cle=valeur) puis coups */
-  while (fgets(ligne, sizeof(ligne), f) != NULL) {
-    int j, l, c;
-
-    /* Lignes vides ignorees */
-    if (ligne[0] == '\n' || ligne[0] == '\0')
-      continue;
-
-    /* En-tete : chaque sscanf retourne 1 si la ligne correspond a la cle */
-    if (sscanf(ligne, "mode=%7s", p->mode) == 1)
-      a_mode = 1;
-    else if (sscanf(ligne, "j1=%c", &p->j1) == 1)
-      a_j1 = 1;
-    else if (sscanf(ligne, "j2=%c", &p->j2) == 1)
-      a_j2 = 1;
-    else if (sscanf(ligne, "etat=%d", &etat_fichier) == 1)
-      a_etat = 1;
-    /* Coup : "joueur ligne colonne" */
-    else if (sscanf(ligne, "%d %d %d", &j, &l, &c) == 3) {
-      if (p->nb_coups >= 9) /* plus de 9 coups : impossible */
-      {
-        fclose(f);
-        return CHARGER_CORROMPU;
-      }
-      p->coups[p->nb_coups++] = (Coup){j, l, c};
-    }
-    /* Ligne non reconnue ou tronquee (sauvegarde interrompue) */
-    else {
-      fclose(f);
-      return CHARGER_CORROMPU;
-    }
-  }
+  /* Meme ordre que sauvegarder_partie */
+  int ok = champ_texte(f, "mode=", p->mode, sizeof(p->mode)) &&
+           champ_entier(f, "etat=", 0, 3, &etat_fichier) &&
+           lire_personnalisation(f, &p->personnalisation) &&
+           charger_coups(f, p);
   fclose(f);
 
-  /* Tous les champs d'en-tete doivent etre presents */
-  if (!(a_mode && a_j1 && a_j2 && a_etat))
-    return CHARGER_CORROMPU;
-
-  /* Reconstruit la grille et valide les coups */
-  if (rejouer_coups(p) != 0)
-    return CHARGER_CORROMPU;
-
-  /* L'etat ecrit dans le fichier doit correspondre a l'etat recalcule */
-  if (p->etat != etat_fichier)
+  if (!ok || rejouer_coups(p) != 0 || p->etat != etat_fichier)
     return CHARGER_CORROMPU;
 
   return CHARGER_OK;

@@ -61,7 +61,9 @@ static void afficher_entry(const Partie *p, int numero) {
 
   printf(" " GRAS CYAN "Partie N° %d" RESET
          " | %s | %-19s | J1 '%c' | J2 '%c' | %s\n",
-         numero, date, libelle_mode(p->mode), p->j1, p->j2, libelle_etat(p));
+         numero, date, libelle_mode(p->mode),
+         p->personnalisation.joueurs[0].caractere,
+         p->personnalisation.joueurs[1].caractere, libelle_etat(p));
 }
 
 /* ========== Chargement de la liste ========== */
@@ -201,7 +203,9 @@ int select_partie(Partie *selection) {
 
 static void poser_coup(const Partie *p, int i) {
   Coup c = p->coups[i];
-  grille[c.ligne - 1][c.colonne - 1] = (c.joueur == 1) ? p->j1 : p->j2;
+  grille[c.ligne - 1][c.colonne - 1] =
+      (c.joueur == 1) ? p->personnalisation.joueurs[0].caractere
+                      : p->personnalisation.joueurs[1].caractere;
 }
 
 static void retirer_coup(const Partie *p, int i) {
@@ -213,7 +217,7 @@ static void retirer_coup(const Partie *p, int i) {
  * sinon il disparaitrait avant d'etre lu. */
 static void afficher_etape(const Partie *p, int etape, const char *info) {
   afficher_logo("Revisualisation");
-  afficher_grille_sans_clear();
+  afficher_grille_sans_clear(&p->personnalisation);
 
   printf("Etape %d/%d", etape, p->nb_coups);
   if (etape > 0)
@@ -290,7 +294,7 @@ static int reprendre_a_l_etape(const Partie *p, int etape, const char **info) {
   }
 
   afficher_logo("Reprise de la partie");
-  afficher_grille_sans_clear();
+  afficher_grille_sans_clear(&p->personnalisation);
   relancer_partie(&reprise);
   return 1;
 }

@@ -1,5 +1,7 @@
 #include "couleurs.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #ifdef _WIN32
 #include <conio.h>
@@ -7,6 +9,12 @@
 #endif
 
 // ========== Fonctions utilitaires ==========
+
+/* Quitte le jeu simplement. */
+void quitter_jeu(void) {
+  printf("Fermeture du jeu. Merci d'avoir joué !\n");
+  exit(0);
+}
 
 /* Fonction pour vider la ligne, jette les caractères jusqu'au prochain retour à
  * la ligne */
@@ -51,17 +59,85 @@ int lire_int(const char *msg, int *val) {
   return 1;
 }
 
+int lire_char(const char *msg, char *val) {
+  printf("%s", msg);
+
+  if (scanf(" %c", val) != 1) {
+    if (!feof(stdin))
+      vider_ligne();
+    return 0;
+  }
+
+  char reste;
+  if (scanf("%c", &reste) == 1 && reste != '\n') {
+    vider_ligne();
+    return 0;
+  }
+  return 1;
+}
+
+int lire_chaine(const char *msg, char *val, int taille) {
+  printf("%s", msg);
+
+  if (fgets(val, taille, stdin) == NULL) {
+    return 0;
+  }
+
+  /* Vérifie si le retour à la ligne a été lu */
+  char *fin = strchr(val, '\n');
+
+  if (fin != NULL) {
+    *fin = '\0';
+  } else {
+    /* La saisie dépasse la taille autorisée */
+    vider_ligne();
+    return 0;
+  }
+
+  /* Refuse une chaîne vide */
+  if (val[0] == '\0') {
+    return 0;
+  }
+  return 1;
+}
+
+/* Fonction pour lire la case du morpion (ligne et colonne entre 1 et 3)*/
+int lire_case(int *ligne, int *colonne) {
+  if (!lire_int("Entrez la ligne (1-3) : ", ligne)) {
+    return 0;
+  }
+
+  if (*ligne == 7) {
+    quitter_jeu();
+  }
+  if (*ligne < 1 || *ligne > 3) {
+    return 0;
+  }
+
+  if (!lire_int("Entrez la colonne (1-3) : ", colonne)) {
+    return 0; // Retourne 0 si la valeur entrée n'est pas un entier
+  }
+
+  if (*colonne == 7) {
+    quitter_jeu(); // Quitte le jeu si l'utilisateur entre 7
+  }
+  if (*colonne < 1 || *colonne > 3) {
+    return 0;
+  }
+  return 1; // Retourne 1 si la lecture est réussie
+}
+
 /* Initialise la console pour permettre l'affichage des couleurs ANSI sur
  * Windows ainsi que les caractères spéciaux */
 void init_console(void) {
 #ifdef _WIN32
-  SetConsoleOutputCP(CP_UTF8); /* accents en UTF-8 */
+  SetConsoleCP(CP_UTF8);       /* accents saisis au clavier */
+  SetConsoleOutputCP(CP_UTF8); /* accents affichés */
 
   HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
   DWORD mode = 0;
   if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode))
-    SetConsoleMode(
-        h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING); /* couleurs ANSI */
+    SetConsoleMode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
 #endif
 }
 
@@ -140,4 +216,52 @@ void afficher_logo(const char *msg) {
          gauche, "", titre, droite, "");
   printf(GRAS CYAN "╚══════════════════════════════════════════════╝" RESET
                    "\n\n");
+}
+
+/* ========== Lecture de fichiers "cle=valeur" ========== */
+
+/* Prochaine ligne non vide. 0 = fin de fichier */
+int ligne_suivante(FILE *f, char *buf, size_t taille) {
+  while (fgets(buf, (int)taille, f) != NULL)
+    if (buf[0] != '\n')
+      return 1;
+  return 0;
+}
+
+/* Lit la ligne suivante et renvoie ce qui suit la clé, ou NULL */
+static char *lire_valeur(FILE *f, const char *cle, char *ligne, size_t taille) {
+  size_t n = strlen(cle);
+
+  if (!ligne_suivante(f, ligne, taille) || strncmp(ligne, cle, n) != 0)
+    return NULL;
+
+  ligne[strcspn(ligne, "\r\n")] = '\0';
+  return ligne + n;
+}
+
+int champ_texte(FILE *f, const char *cle, char *dest, size_t taille) {
+  char ligne[256];
+  const char *v = lire_valeur(f, cle, ligne, sizeof(ligne));
+
+  if (v == NULL || strlen(v) >= taille)
+    return 0;
+
+  strcpy(dest, v);
+  return 1;
+}
+
+int champ_entier(FILE *f, const char *cle, int min, int max, int *val) {
+  char ligne[256];
+  char *fin;
+  const char *v = lire_valeur(f, cle, ligne, sizeof(ligne));
+
+  if (v == NULL)
+    return 0;
+
+  long n = strtol(v, &fin, 10);
+  if (fin == v || *fin != '\0' || n < min || n > max)
+    return 0;
+
+  *val = (int)n;
+  return 1;
 }

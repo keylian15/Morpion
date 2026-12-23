@@ -60,8 +60,11 @@ static int trouver_coup(char symbole, int tour, int *ligne, int *colonne) {
   return 0;
 }
 
-void jouer_ia_moyenne(char symbole, int *ligne, int *colonne) {
-  char symbole_joueur = (symbole == 'X') ? 'O' : 'X';
+void jouer_ia_moyenne(char symbole, int *ligne, int *colonne,
+                      Personnalisation *perso) {
+  char symbole_joueur = (symbole == perso->joueurs[0].caractere)
+                            ? perso->joueurs[1].caractere
+                            : perso->joueurs[0].caractere;
   *ligne = 0;
   *colonne = 0;
 

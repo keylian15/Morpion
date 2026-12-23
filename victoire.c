@@ -6,9 +6,17 @@
 #include <string.h>
 
 void afficher_resultat(Partie partie) {
-  const char *messages[] = {
-      JAUNE_CLAIR "Match nul !" RESET, VERT "Le joueur 1 a gagné !" RESET,
-      VERT "Le joueur 2 a gagné !" RESET, VERT "L'IA a gagné !" RESET};
+  char messages_victoire[2][256];
+
+  for (int i = 0; i < 2; i++) {
+    snprintf(messages_victoire[i], sizeof(messages_victoire[i]),
+             VERT "%s %s" RESET, partie.personnalisation.joueurs[i].pseudo,
+             partie.personnalisation.joueurs[i].message_victoire);
+  }
+
+  const char *messages[] = {JAUNE_CLAIR "Match nul !" RESET,
+                            messages_victoire[0], messages_victoire[1],
+                            VERT "L'IA a gagné !" RESET};
 
   int result = partie.etat;
 

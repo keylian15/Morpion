@@ -1,7 +1,6 @@
 #include "couleurs.h"
 #include "grille.h"
 #include "historique.h"
-#include "jeu.h"
 #include "mode_2j.h"
 #include "mode_IA.h"
 #include "partie.h"
@@ -68,6 +67,10 @@ void afficher_menu(void) {
       "  " GRAS CYAN "7." RESET " Quitter " FAIBLE GRIS
       "(valable à tout moment)" RESET "\n\n" GRAS CYAN "Choix : " RESET;
 
+  /* Chargee une seule fois, au lancement */
+  Personnalisation perso;
+  initialiser_personnalisation(&perso);
+
   while (1) {
     afficher_logo("");
 
@@ -76,13 +79,13 @@ void afficher_menu(void) {
       if (feof(stdin)) // Fin d'entree, ctrl+D ou ctrl+Z
         break;
       afficher_message_compte_a_rebours(
-          ROUGE "\nChoix invalide. Veuillez réessayer." RESET, 1);
+          ROUGE "Choix invalide. Veuillez réessayer." RESET, 2);
       choix = 0;
       continue;
     }
 
     switch (choix) {
-    case 1: {
+    case 1: { // Nouvelle Partie
       afficher_logo("Nouvelle partie");
 
       /* Le joueur choisit entre le mode deux joueurs et le mode IA. */
@@ -103,11 +106,11 @@ void afficher_menu(void) {
                                                 : "ia_mid";
 
         // On initialise la partie
-        if (initialiser_partie(&p, 'X', 'O', mode) != 0)
+        if (initialiser_partie(&p, mode, &perso) != 0)
           printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera "
                        "pas enregistrée.\n" RESET);
 
-        afficher_grille_sans_clear();
+        afficher_grille_sans_clear(&p.personnalisation);
 
         if (mode_choisi == 1)
           deux_joueurs(&p);
@@ -118,7 +121,7 @@ void afficher_menu(void) {
       }
       break;
     }
-    case 2: {
+    case 2: { // Charger Partie
       Partie p;
       int r = charger_partie(NULL, &p);
 
@@ -130,7 +133,7 @@ void afficher_menu(void) {
             ROUGE "Sauvegarde illisible ou corrompue." RESET, 2);
       else {
         afficher_logo("Dernière partie");
-        afficher_grille_sans_clear();
+        afficher_grille_sans_clear(&p.personnalisation);
         if (p.etat == 3)
           relancer_partie(&p);
         else
@@ -138,7 +141,7 @@ void afficher_menu(void) {
       }
       break;
     }
-    case 3: {
+    case 3: { // Historiques des parties
       afficher_logo("Historique des parties");
       Partie selection;
       if (select_partie(&selection) == 0) {
@@ -146,25 +149,29 @@ void afficher_menu(void) {
       }
       break;
     }
-    case 4:
+    case 4: { // Statistiques
       afficher_statistiques_joueurs();
       afficher_message_compte_a_rebours(ITALIQUE GRIS " Belles statistiques !",
                                         60);
       break;
-    case 5:
-      afficher_message_compte_a_rebours(
-          "Accès aux options et personnalisation...", 60);
+    }
+    case 5: { // Options et personnalisation
+      afficher_personnalisation(&perso);
       break;
-    case 6:
+    }
+    case 6: { // Aide et règles
       help_and_rules();
       break;
-    case 7:
+    }
+    case 7: { // Quitter le jeu
       quitter_jeu();
       break;
-    default:
+    }
+    default: { // Default
       afficher_message_compte_a_rebours(
-          ROUGE "\nChoix invalide. Veuillez réessayer." RESET, 2);
+          ROUGE "Choix invalide. Veuillez réessayer." RESET, 2);
       break;
+    }
     }
   }
 }

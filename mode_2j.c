@@ -1,7 +1,7 @@
 
 #include "couleurs.h"
 #include "grille.h"
-#include "jeu.h"
+
 #include "partie.h"
 #include "sauvegarde.h"
 #include "victoire.h"
@@ -19,10 +19,11 @@ void deux_joueurs(Partie *p) {
   while (!gameover) {
     /* J1 commence toujours : nb_coups pair -> J1, impair -> J2 */
     tour = (p->nb_coups % 2 == 0) ? 1 : 2;
-    symbole = (tour == 1) ? p->j1 : p->j2;
+    symbole = (tour == 1) ? p->personnalisation.joueurs[0].caractere
+                          : p->personnalisation.joueurs[1].caractere;
 
     /* Tour du joueur 1 ou 2 */
-    printf("Tour du joueur %d (symbole: %c):\n", tour, symbole);
+    printf("Tour de %s (joueur %d) (symbole: %c):\n", p->personnalisation.joueurs[tour - 1].pseudo, tour, symbole);
 
     while (!lire_case(&ligne, &colonne)) {
       if (feof(stdin))
@@ -42,7 +43,7 @@ void deux_joueurs(Partie *p) {
     // On enregistre le coup dans la partie
     p->coups[p->nb_coups++] = (Coup){tour, ligne, colonne};
 
-    afficher_grille();
+    afficher_grille(&p->personnalisation);
 
     p->etat = verifier_reussite(grille, tour, p->nb_coups);
     sauvegarder_partie(p);
