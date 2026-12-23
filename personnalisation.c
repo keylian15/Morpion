@@ -42,12 +42,12 @@ void initialiser_joueur(ConfigJoueur *j, int numero) {
   if (numero == 1) {
     j->caractere = 'X';
     j->couleur = COULEUR_ROUGE;
-    strcpy(j->pseudo, "Le joueur 1");
+    strcpy(j->pseudo, "Joueur 1");
     strcpy(j->message_victoire, "a gagné !");
   } else {
     j->caractere = 'O';
     j->couleur = COULEUR_CYAN;
-    strcpy(j->pseudo, "Le joueur 2");
+    strcpy(j->pseudo, "Joueur 2");
     strcpy(j->message_victoire, "a gagné !");
   }
 }
