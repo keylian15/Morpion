@@ -3,7 +3,21 @@
 #include "victoire.h"
 #include <stdlib.h>
 
-/* Retourne les cases libres sous forme d'indices ligne * taille + colonne. */
+/**
+ * @brief Recherche les cases libres de la grille.
+ *
+ * Parcourt les lignes et les colonnes du tableau dans l'ordre croissant.
+ * Chaque case libre est stockée sous la forme d'un indice aplati :
+ * ligne * TAILLE_GRILLE + colonne.
+ *
+ * Les coordonnées internes sont donc en base zéro. Elles doivent être
+ * converties en coordonnées affichées en ajoutant 1 à la ligne et à la
+ * colonne avant de les retourner au reste du jeu.
+ *
+ * @param cases_vides Tableau recevant les indices aplatis des cases libres.
+ * @return Nombre de cases libres trouvées, de 0 à
+ *         TAILLE_GRILLE * TAILLE_GRILLE.
+ */
 static int trouver_cases_vides(int cases_vides[TAILLE_GRILLE *
                                               TAILLE_GRILLE]) {
   int nombre_cases_vides = 0;
