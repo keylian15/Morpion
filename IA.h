@@ -23,9 +23,11 @@ void jouer_ia_facile(char symbole, int *ligne, int *colonne);
 /**
  * @brief Fait jouer l'IA au niveau moyen.
  *
- * Tente d'abord de gagner au coup suivant, puis bloque une victoire immédiate
- * du joueur. Si aucun de ces coups n'est possible, elle choisit une case vide
- * au hasard.
+ * L'IA applique les priorités suivantes :
+ * - joue au hasard dans environ 45 % des cas ;
+ * - sinon, joue un coup gagnant immédiat ;
+ * - sinon, bloque un coup gagnant immédiat du joueur ;
+ * - sinon, choisit une case vide au hasard.
  *
  * @param symbole Symbole utilisé par l'IA.
  * @param ligne Adresse recevant la ligne jouée, comprise entre 1 et

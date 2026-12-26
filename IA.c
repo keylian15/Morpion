@@ -68,25 +68,25 @@ void jouer_ia_moyenne(char symbole, int *ligne, int *colonne,
   *ligne = 0;
   *colonne = 0;
 
-  /* Niveau moyen : il commet parfois une erreur et joue au hasard. */
+  /* 1. Niveau moyen : environ 45 % des tours sont purement aléatoires. */
   if (rand() % 100 < 45) {
     jouer_ia_facile(symbole, ligne, colonne);
     return;
   }
 
-  /* 1. Teste chaque case vide pour trouver une victoire immediate. */
+  /* 2. Sinon, joue immédiatement si une case vide permet la victoire. */
   if (trouver_coup(symbole, 2, ligne, colonne)) {
     grille[*ligne - 1][*colonne - 1] = symbole;
     return;
   }
 
-  /* 2. Si aucune victoire immediate n'est possible, bloque le joueur. */
+  /* 3. À défaut de victoire immédiate, bloque celle du joueur. */
   if (trouver_coup(symbole_joueur, 1, ligne, colonne)) {
     grille[*ligne - 1][*colonne - 1] = symbole;
     return;
   }
 
-  /* 3. Sinon, choisit une case vide au hasard comme en mode facile. */
+  /* 4. Enfin, si aucune priorité tactique ne s'applique, joue au hasard. */
   jouer_ia_facile(symbole, ligne, colonne);
 }
 
