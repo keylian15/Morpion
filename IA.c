@@ -3,20 +3,28 @@
 #include "victoire.h"
 #include <stdlib.h>
 
+/* Retourne les cases libres sous forme d'indices ligne * taille + colonne. */
+static int trouver_cases_vides(int cases_vides[TAILLE_GRILLE *
+                                              TAILLE_GRILLE]) {
+  int nombre_cases_vides = 0;
+
+  for (int ligne = 0; ligne < TAILLE_GRILLE; ligne++) {
+    for (int colonne = 0; colonne < TAILLE_GRILLE; colonne++) {
+      if (grille[ligne][colonne] == ' ')
+        cases_vides[nombre_cases_vides++] =
+            ligne * TAILLE_GRILLE + colonne;
+    }
+  }
+
+  return nombre_cases_vides;
+}
+
 void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
   int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
-  int nombre_cases_vides = 0;
   *ligne = 0;
   *colonne = 0;
 
-  // Parcourir la grille pour trouver les cases vides
-  for (int ligne_case = 0; ligne_case < TAILLE_GRILLE; ligne_case++) {
-    for (int colonne_case = 0; colonne_case < TAILLE_GRILLE; colonne_case++) {
-      if (grille[ligne_case][colonne_case] == ' ')
-        cases_vides[nombre_cases_vides++] =
-            ligne_case * TAILLE_GRILLE + colonne_case;
-    }
-  }
+  int nombre_cases_vides = trouver_cases_vides(cases_vides);
 
   if (nombre_cases_vides == 0)
     return;
@@ -39,22 +47,23 @@ void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
  * (1 = humain, 2 = IA), car verifier_reussite renvoie 'tour' et non
  * le symbole gagnant. */
 static int trouver_coup(char symbole, int tour, int *ligne, int *colonne) {
-  for (int ligne_case = 0; ligne_case < TAILLE_GRILLE; ligne_case++) {
-    for (int colonne_case = 0; colonne_case < TAILLE_GRILLE; colonne_case++) {
-      if (grille[ligne_case][colonne_case] == ' ') {
-        grille[ligne_case][colonne_case] = symbole;
-        // On passe volontairement nb_coups = 9 pour forcer verifier_reussite à
-        // renvoyer 0 ou tour, pas partie en cours (3)
-        int resultat =
-            verifier_reussite(grille, tour, TAILLE_GRILLE * TAILLE_GRILLE);
-        grille[ligne_case][colonne_case] = ' ';
+  int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
+  int nombre_cases_vides = trouver_cases_vides(cases_vides);
 
-        if (resultat == tour) {
-          *ligne = ligne_case + 1;
-          *colonne = colonne_case + 1;
-          return 1;
-        }
-      }
+  for (int i = 0; i < nombre_cases_vides; i++) {
+    int ligne_case = cases_vides[i] / TAILLE_GRILLE;
+    int colonne_case = cases_vides[i] % TAILLE_GRILLE;
+    grille[ligne_case][colonne_case] = symbole;
+    // On passe volontairement nb_coups = 9 pour forcer verifier_reussite à
+    // renvoyer 0 ou tour, pas partie en cours (3)
+    int resultat =
+        verifier_reussite(grille, tour, TAILLE_GRILLE * TAILLE_GRILLE);
+    grille[ligne_case][colonne_case] = ' ';
+
+    if (resultat == tour) {
+      *ligne = ligne_case + 1;
+      *colonne = colonne_case + 1;
+      return 1;
     }
   }
   return 0;
