@@ -9,6 +9,7 @@ CFLAGS  = -Wall -Wextra -Wshadow -std=c99
 TARGET  = main.exe
 
 TEST_TARGET     = tests.exe
+IA_TEST_TARGET  = tests_ia.exe
 COVERAGE_TARGET = coverage/coverage_tests.exe
 
 CHECK_CFLAGS = $(shell pkg-config --cflags check)
@@ -34,20 +35,24 @@ run: all
 # Tests unitaires - Check
 # ==================================================
 
-$(TEST_TARGET): $(SRC) $(TEST_SRC) $(wildcard *.h)
-	$(CC) $(CFLAGS) -O0 -g $(CHECK_CFLAGS) $(SRC) $(TEST_SRC) $(CHECK_LIBS) -o $@
+$(TEST_TARGET): $(SRC) $(filter tests/test_grille.c,$(TEST_SRC)) $(wildcard *.h)
+	$(CC) $(CFLAGS) -O0 -g $(CHECK_CFLAGS) $(SRC) $(filter tests/test_grille.c,$(TEST_SRC)) $(CHECK_LIBS) -o $@
 
-test: $(TEST_TARGET)
+$(IA_TEST_TARGET): $(SRC) $(filter tests/test_ia.c,$(TEST_SRC)) $(wildcard *.h)
+	$(CC) $(CFLAGS) -O0 -g $(CHECK_CFLAGS) $(SRC) $(filter tests/test_ia.c,$(TEST_SRC)) $(CHECK_LIBS) -o $@
+
+test: $(TEST_TARGET) $(IA_TEST_TARGET)
 	.\$(TEST_TARGET)
+	.\$(IA_TEST_TARGET)
 
 
 # ==================================================
 # Coverage - GCC / gcovr
 # ==================================================
 
-$(COVERAGE_TARGET): $(SRC) $(TEST_SRC) $(wildcard *.h)
+$(COVERAGE_TARGET): $(SRC) $(filter tests/test_grille.c,$(TEST_SRC)) $(wildcard *.h)
 	if not exist coverage mkdir coverage
-	$(CC) $(CFLAGS) -O0 -g --coverage $(CHECK_CFLAGS) $(SRC) $(TEST_SRC) $(CHECK_LIBS) -o $@
+	$(CC) $(CFLAGS) -O0 -g --coverage $(CHECK_CFLAGS) $(SRC) $(filter tests/test_grille.c,$(TEST_SRC)) $(CHECK_LIBS) -o $@
 
 coverage: $(COVERAGE_TARGET)
 	.\coverage\coverage_tests.exe
@@ -85,6 +90,7 @@ check: format-check lint test
 clean:
 	@if exist $(TARGET) del /Q $(TARGET)
 	@if exist $(TEST_TARGET) del /Q $(TEST_TARGET)
+	@if exist $(IA_TEST_TARGET) del /Q $(IA_TEST_TARGET)
 	@if exist $(COVERAGE_TARGET) del /Q $(COVERAGE_TARGET)
 	@if exist *.o del /Q *.o
 	@if exist *.gcda del /Q *.gcda
