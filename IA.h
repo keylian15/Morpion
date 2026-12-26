@@ -11,9 +11,12 @@
  *
  * @param symbole Symbole utilisé par l'IA.
  * @param ligne Adresse recevant la ligne jouée, comprise entre 1 et
- *              TAILLE_GRILLE.
+ *              TAILLE_GRILLE. Vaut 0 si aucune case vide n'est disponible.
  * @param colonne Adresse recevant la colonne jouée, comprise entre 1 et
- *                TAILLE_GRILLE.
+ *                TAILLE_GRILLE. Vaut 0 si aucune case vide n'est disponible.
+ *
+ * @warning Les pointeurs @p ligne et @p colonne doivent être non NULL.
+ * @warning Aucun coup n'est joué si la grille ne contient plus de case vide.
  */
 void jouer_ia_facile(char symbole, int *ligne, int *colonne);
 
@@ -26,11 +29,18 @@ void jouer_ia_facile(char symbole, int *ligne, int *colonne);
  *
  * @param symbole Symbole utilisé par l'IA.
  * @param ligne Adresse recevant la ligne jouée, comprise entre 1 et
- *              TAILLE_GRILLE.
+ *              TAILLE_GRILLE. Vaut 0 si aucun coup n'est joué.
  * @param colonne Adresse recevant la colonne jouée, comprise entre 1 et
- *                TAILLE_GRILLE.
+ *                TAILLE_GRILLE. Vaut 0 si aucun coup n'est joué.
  * @param perso Personnalisation utilisée pour déterminer les symboles des
  *              deux joueurs.
+ *
+ * @warning Les pointeurs @p ligne, @p colonne et @p perso doivent être non
+ *          NULL.
+ * @warning Si la grille est pleine, aucun coup n'est joué et les coordonnées
+ *          sont mises à 0.
+ * @warning Dans environ 45 % des cas, cette fonction joue immédiatement au
+ *          hasard comme le niveau facile.
  */
 void jouer_ia_moyenne(char symbole, int *ligne, int *colonne,
                       Personnalisation *perso);
