@@ -56,13 +56,30 @@ void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
   *colonne = colonne_case + 1;
 }
 
-/* Teste si 'symbole' gagne en jouant sur une case vide.
+/**
+ * @brief Teste si @p symbole gagne sur une case vide.
+ *
  * On passe nb_coups = 9 volontairement à verifier_reussite : ça évite
  * qu'elle renvoie 3 (partie en cours). Elle renvoie alors 'tour' s'il y a
  * un alignement, 0 sinon. Ne pas "corriger" ce 9 en nb_coups réel.
  * 'tour' doit être le numéro du joueur qui possède 'symbole'
  * (1 = humain, 2 = IA), car verifier_reussite renvoie 'tour' et non
- * le symbole gagnant. */
+ * le symbole gagnant.
+ *
+ * Une copie locale de la grille est utilisée pour chaque recherche. Le symbole
+ * est placé temporairement sur une case puis retiré juste après l'évaluation.
+ * Cette restauration garantit que chaque case suivante est testée à partir de
+ * l'état initial réel de la partie et qu'aucun coup simulé ne reste dans la
+ * grille globale.
+ *
+ * @param symbole Symbole à simuler sur une case vide.
+ * @param tour Joueur représenté par @p symbole : 1 pour le joueur humain ou
+ *             2 pour l'IA.
+ * @param ligne Adresse recevant la ligne gagnante, en coordonnées affichées.
+ * @param colonne Adresse recevant la colonne gagnante, en coordonnées
+ *                affichées.
+ * @return 1 si un coup gagnant est trouvé, 0 sinon.
+ */
 static int trouver_coup(char symbole, int tour, int *ligne, int *colonne) {
   int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
   char simulation[TAILLE_GRILLE][TAILLE_GRILLE];
