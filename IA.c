@@ -2,6 +2,7 @@
 #include "grille.h"
 #include "victoire.h"
 #include <stdlib.h>
+#include <string.h>
 
 /**
  * @brief Recherche les cases libres de la grille.
@@ -14,17 +15,19 @@
  * converties en coordonnées affichées en ajoutant 1 à la ligne et à la
  * colonne avant de les retourner au reste du jeu.
  *
+ * @param plateau Grille sur laquelle rechercher les cases libres.
  * @param cases_vides Tableau recevant les indices aplatis des cases libres.
  * @return Nombre de cases libres trouvées, de 0 à
  *         TAILLE_GRILLE * TAILLE_GRILLE.
  */
-static int trouver_cases_vides(int cases_vides[TAILLE_GRILLE *
-                                              TAILLE_GRILLE]) {
+static int trouver_cases_vides(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
+                               int cases_vides[TAILLE_GRILLE *
+                                               TAILLE_GRILLE]) {
   int nombre_cases_vides = 0;
 
   for (int ligne = 0; ligne < TAILLE_GRILLE; ligne++) {
     for (int colonne = 0; colonne < TAILLE_GRILLE; colonne++) {
-      if (grille[ligne][colonne] == ' ')
+      if (plateau[ligne][colonne] == ' ')
         cases_vides[nombre_cases_vides++] =
             ligne * TAILLE_GRILLE + colonne;
     }
@@ -38,7 +41,7 @@ void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
   *ligne = 0;
   *colonne = 0;
 
-  int nombre_cases_vides = trouver_cases_vides(cases_vides);
+  int nombre_cases_vides = trouver_cases_vides(grille, cases_vides);
 
   if (nombre_cases_vides == 0)
     return;
@@ -62,17 +65,20 @@ void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
  * le symbole gagnant. */
 static int trouver_coup(char symbole, int tour, int *ligne, int *colonne) {
   int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
-  int nombre_cases_vides = trouver_cases_vides(cases_vides);
+  char simulation[TAILLE_GRILLE][TAILLE_GRILLE];
+  memcpy(simulation, grille, sizeof simulation);
+  int nombre_cases_vides =
+      trouver_cases_vides(simulation, cases_vides);
 
   for (int i = 0; i < nombre_cases_vides; i++) {
     int ligne_case = cases_vides[i] / TAILLE_GRILLE;
     int colonne_case = cases_vides[i] % TAILLE_GRILLE;
-    grille[ligne_case][colonne_case] = symbole;
+    simulation[ligne_case][colonne_case] = symbole;
     // On passe volontairement nb_coups = 9 pour forcer verifier_reussite à
     // renvoyer 0 ou tour, pas partie en cours (3)
     int resultat =
-        verifier_reussite(grille, tour, TAILLE_GRILLE * TAILLE_GRILLE);
-    grille[ligne_case][colonne_case] = ' ';
+        verifier_reussite(simulation, tour, TAILLE_GRILLE * TAILLE_GRILLE);
+    simulation[ligne_case][colonne_case] = ' ';
 
     if (resultat == tour) {
       *ligne = ligne_case + 1;
