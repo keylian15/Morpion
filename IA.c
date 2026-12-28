@@ -96,6 +96,7 @@ static EtatGrille evaluer_grille(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
 int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
                            char symbole_ia, char symbole_joueur,
                            char prochain_symbole) {
+  /* Chaque feuille reçoit son score du point de vue de l'IA. */
   EtatGrille etat = evaluer_grille(plateau, symbole_ia);
   if (etat == ETAT_VICTOIRE)
     return 1;
@@ -106,15 +107,25 @@ int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
 
   int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
   int nombre_cases_vides = trouver_cases_vides(plateau, cases_vides);
+  /* L'IA choisit le score maximal ; l'adversaire cherche le minimal. */
   int maximiser = prochain_symbole == symbole_ia;
-  int meilleur_score = maximiser ? -2 : 2;
+  int meilleur_score;
+  if (maximiser)
+    meilleur_score = -2;
+  else
+    meilleur_score = 2;
 
   for (int i = 0; i < nombre_cases_vides; i++) {
     int ligne = cases_vides[i] / TAILLE_GRILLE;
     int colonne = cases_vides[i] % TAILLE_GRILLE;
     plateau[ligne][colonne] = prochain_symbole;
 
-    char symbole_suivant = maximiser ? symbole_joueur : symbole_ia;
+    /* Explore le coup suivant, puis annule la simulation avant le prochain. */
+    char symbole_suivant;
+    if (maximiser)
+      symbole_suivant = symbole_joueur;
+    else
+      symbole_suivant = symbole_ia;
     int score = calculer_score_minimax(plateau, symbole_ia, symbole_joueur,
                                        symbole_suivant);
     plateau[ligne][colonne] = ' ';
@@ -187,9 +198,11 @@ static int trouver_coup(char symbole, int *ligne, int *colonne) {
 
 void jouer_ia_moyenne(char symbole, int *ligne, int *colonne,
                       Personnalisation *perso) {
-  char symbole_joueur = (symbole == perso->joueurs[0].caractere)
-                            ? perso->joueurs[1].caractere
-                            : perso->joueurs[0].caractere;
+  char symbole_joueur;
+  if (symbole == perso->joueurs[0].caractere)
+    symbole_joueur = perso->joueurs[1].caractere;
+  else
+    symbole_joueur = perso->joueurs[0].caractere;
   *ligne = 0;
   *colonne = 0;
 

@@ -51,15 +51,17 @@ void jouer_ia_moyenne(char symbole, int *ligne, int *colonne,
  * @brief Calcule le résultat optimal d'une grille par minimax.
  *
  * Explore récursivement les coups des deux joueurs jusqu'à la fin de la
- * partie, en supposant que chacun choisit les coups les plus favorables.
+ * partie. L'IA maximise le score et l'adversaire le minimise. Les feuilles
+ * valent +1 pour une victoire de l'IA, 0 pour un nul et -1 pour une défaite ;
+ * la profondeur de la victoire n'influence pas encore le score.
  * Le plateau fourni est restauré après les simulations.
  *
  * @param plateau Grille à analyser.
  * @param symbole_ia Symbole dont le score est maximisé.
  * @param symbole_joueur Symbole de l'adversaire, qui minimise le score.
  * @param prochain_symbole Symbole du joueur qui doit jouer ensuite.
- * @return 1 si l'IA peut gagner, 0 si le meilleur résultat est un nul,
- *         -1 si l'adversaire peut gagner.
+ * @return +1 si l'IA peut forcer une victoire, 0 si le meilleur résultat est
+ *         un nul, -1 si l'adversaire peut forcer une victoire.
  * @warning Les symboles doivent être différents et distincts de l'espace ;
  *          @p prochain_symbole doit être l'un d'eux.
  */
