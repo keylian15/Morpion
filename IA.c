@@ -3,11 +3,17 @@
 #include <stdlib.h>
 #include <string.h>
 
+/**
+ * @brief États retournés lors de l'évaluation d'une grille simulée.
+ *
+ * Les valeurs entières vont de 0 à 3 et identifient ces états ; elles ne
+ * représentent pas des scores Minimax.
+ */
 typedef enum {
-  ETAT_DEFAITE,
-  ETAT_MATCH_NUL,
-  ETAT_PARTIE_EN_COURS,
-  ETAT_VICTOIRE
+  ETAT_DEFAITE = 0,         /**< L'adversaire a aligné ses symboles. */
+  ETAT_MATCH_NUL = 1,       /**< La grille est pleine sans alignement gagnant. */
+  ETAT_PARTIE_EN_COURS = 2, /**< Il reste des cases et aucun joueur n'a gagné. */
+  ETAT_VICTOIRE = 3         /**< Le symbole évalué a aligné ses symboles. */
 } EtatGrille;
 
 /**
@@ -58,6 +64,14 @@ static int a_aligne(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
           plateau[2][0] == symbole);
 }
 
+/**
+ * @brief Évalue l'état d'une grille par rapport au symbole donné.
+ *
+ * @param plateau Grille simulée à évaluer.
+ * @param symbole Symbole dont on cherche à déterminer l'issue.
+ * @return L'un des états ETAT_DEFAITE, ETAT_MATCH_NUL,
+ *         ETAT_PARTIE_EN_COURS ou ETAT_VICTOIRE.
+ */
 static EtatGrille evaluer_grille(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
                                  char symbole) {
   if (a_aligne(plateau, symbole))
