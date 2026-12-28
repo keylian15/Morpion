@@ -36,6 +36,8 @@ void relancer_partie(Partie *p) {
     partie_contre_ia(p, 1);
   else if (strcmp(p->mode, "ia_mid") == 0)
     partie_contre_ia(p, 2);
+  else if (strcmp(p->mode, "ia_exp") == 0)
+    partie_contre_ia(p, 3);
   else
     deux_joueurs(p);
 }

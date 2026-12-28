@@ -250,11 +250,14 @@ void jouer_ia_difficile(char symbole) {
   // Implémentation de l'IA difficile
 }
 
-void jouer_ia_expert(char symbole) {
+void jouer_ia_expert(char symbole, int *ligne, int *colonne) {
+  *ligne = 0;
+  *colonne = 0;
+
   char symbole_joueur = '\0';
-  for (int ligne = 0; ligne < TAILLE_GRILLE; ligne++) {
-    for (int colonne = 0; colonne < TAILLE_GRILLE; colonne++) {
-      char symbole_case = grille[ligne][colonne];
+  for (int ligne_case = 0; ligne_case < TAILLE_GRILLE; ligne_case++) {
+    for (int colonne_case = 0; colonne_case < TAILLE_GRILLE; colonne_case++) {
+      char symbole_case = grille[ligne_case][colonne_case];
       if (symbole_case != ' ' && symbole_case != symbole) {
         symbole_joueur = symbole_case;
         break;
@@ -273,11 +276,11 @@ void jouer_ia_expert(char symbole) {
   int meilleur_index = -1;
 
   for (int i = 0; i < nombre_cases_vides; i++) {
-    int ligne = cases_vides[i] / TAILLE_GRILLE;
-    int colonne = cases_vides[i] % TAILLE_GRILLE;
+    int ligne_case = cases_vides[i] / TAILLE_GRILLE;
+    int colonne_case = cases_vides[i] % TAILLE_GRILLE;
     char simulation[TAILLE_GRILLE][TAILLE_GRILLE];
     memcpy(simulation, grille, sizeof simulation);
-    simulation[ligne][colonne] = symbole;
+    simulation[ligne_case][colonne_case] = symbole;
 
     int score = calculer_score_minimax(simulation, symbole, symbole_joueur,
                                        symbole_joueur);
@@ -288,8 +291,10 @@ void jouer_ia_expert(char symbole) {
   }
 
   if (meilleur_index >= 0) {
-    int ligne = meilleur_index / TAILLE_GRILLE;
-    int colonne = meilleur_index % TAILLE_GRILLE;
-    grille[ligne][colonne] = symbole;
+    int ligne_case = meilleur_index / TAILLE_GRILLE;
+    int colonne_case = meilleur_index % TAILLE_GRILLE;
+    grille[ligne_case][colonne_case] = symbole;
+    *ligne = ligne_case + 1;
+    *colonne = colonne_case + 1;
   }
 }

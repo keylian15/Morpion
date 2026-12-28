@@ -71,5 +71,5 @@ int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
                            char prochain_symbole);
 
 void jouer_ia_difficile(char symbole);
-void jouer_ia_expert(char symbole);
+void jouer_ia_expert(char symbole, int *ligne, int *colonne);
 #endif
