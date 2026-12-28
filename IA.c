@@ -93,15 +93,15 @@ static EtatGrille evaluer_grille(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
   return ETAT_PARTIE_EN_COURS;
 }
 
-int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
-                           char symbole_ia, char symbole_joueur,
-                           char prochain_symbole) {
+static int minimax_recursif(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
+                            char symbole_ia, char symbole_joueur,
+                            char prochain_symbole, int profondeur) {
   /* Chaque feuille reçoit son score du point de vue de l'IA. */
   EtatGrille etat = evaluer_grille(plateau, symbole_ia);
   if (etat == ETAT_VICTOIRE)
-    return 1;
+    return 10 - profondeur;
   if (etat == ETAT_DEFAITE)
-    return -1;
+    return profondeur - 10;
   if (etat == ETAT_MATCH_NUL)
     return 0;
 
@@ -111,9 +111,9 @@ int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
   int maximiser = prochain_symbole == symbole_ia;
   int meilleur_score;
   if (maximiser)
-    meilleur_score = -2;
+    meilleur_score = -11;
   else
-    meilleur_score = 2;
+    meilleur_score = 11;
 
   for (int i = 0; i < nombre_cases_vides; i++) {
     int ligne = cases_vides[i] / TAILLE_GRILLE;
@@ -126,8 +126,8 @@ int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
       symbole_suivant = symbole_joueur;
     else
       symbole_suivant = symbole_ia;
-    int score = calculer_score_minimax(plateau, symbole_ia, symbole_joueur,
-                                       symbole_suivant);
+    int score = minimax_recursif(plateau, symbole_ia, symbole_joueur,
+                                 symbole_suivant, profondeur + 1);
     plateau[ligne][colonne] = ' ';
 
     if ((maximiser && score > meilleur_score) ||
@@ -136,6 +136,13 @@ int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
   }
 
   return meilleur_score;
+}
+
+int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
+                           char symbole_ia, char symbole_joueur,
+                           char prochain_symbole) {
+  return minimax_recursif(plateau, symbole_ia, symbole_joueur,
+                          prochain_symbole, 0);
 }
 
 void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
