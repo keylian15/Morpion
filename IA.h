@@ -71,5 +71,24 @@ int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
                            char prochain_symbole);
 
 void jouer_ia_difficile(char symbole);
+
+/**
+ * @brief Fait jouer l'IA au niveau expert.
+ *
+ * Évalue chaque coup légal avec Minimax complet et joue un coup au score
+ * maximal, sans introduire de choix aléatoire. Comme le morpion est un jeu
+ * résolu, un adversaire qui joue lui aussi parfaitement peut empêcher toute
+ * victoire : la partie se termine alors par un match nul. Si l'adversaire
+ * commet une erreur, Minimax permet à l'IA de choisir un coup gagnant.
+ *
+ * Le symbole de l'adversaire est déduit de la grille ; il doit donc déjà s'y
+ * trouver.
+ *
+ * @param symbole Symbole utilisé par l'IA.
+ * @param ligne Adresse recevant la ligne jouée, en coordonnées de 1 à
+ *              TAILLE_GRILLE.
+ * @param colonne Adresse recevant la colonne jouée, en coordonnées de 1 à
+ *                TAILLE_GRILLE.
+ */
 void jouer_ia_expert(char symbole, int *ligne, int *colonne);
 #endif
