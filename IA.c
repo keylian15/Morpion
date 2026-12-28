@@ -251,5 +251,45 @@ void jouer_ia_difficile(char symbole) {
 }
 
 void jouer_ia_expert(char symbole) {
-  // Implémentation de l'IA expert
+  char symbole_joueur = '\0';
+  for (int ligne = 0; ligne < TAILLE_GRILLE; ligne++) {
+    for (int colonne = 0; colonne < TAILLE_GRILLE; colonne++) {
+      char symbole_case = grille[ligne][colonne];
+      if (symbole_case != ' ' && symbole_case != symbole) {
+        symbole_joueur = symbole_case;
+        break;
+      }
+    }
+    if (symbole_joueur != '\0')
+      break;
+  }
+
+  if (symbole_joueur == '\0')
+    return;
+
+  int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
+  int nombre_cases_vides = trouver_cases_vides(grille, cases_vides);
+  int meilleur_score = -11;
+  int meilleur_index = -1;
+
+  for (int i = 0; i < nombre_cases_vides; i++) {
+    int ligne = cases_vides[i] / TAILLE_GRILLE;
+    int colonne = cases_vides[i] % TAILLE_GRILLE;
+    char simulation[TAILLE_GRILLE][TAILLE_GRILLE];
+    memcpy(simulation, grille, sizeof simulation);
+    simulation[ligne][colonne] = symbole;
+
+    int score = calculer_score_minimax(simulation, symbole, symbole_joueur,
+                                       symbole_joueur);
+    if (score > meilleur_score) {
+      meilleur_score = score;
+      meilleur_index = cases_vides[i];
+    }
+  }
+
+  if (meilleur_index >= 0) {
+    int ligne = meilleur_index / TAILLE_GRILLE;
+    int colonne = meilleur_index % TAILLE_GRILLE;
+    grille[ligne][colonne] = symbole;
+  }
 }
