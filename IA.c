@@ -93,11 +93,20 @@ static EtatGrille evaluer_grille(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
   return ETAT_PARTIE_EN_COURS;
 }
 
+/**
+ * @brief Explore les coups suivants et attribue un score à leur issue.
+ *
+ * @param profondeur Nombre de coups simulés depuis le plateau de départ.
+ *                   Elle commence à 0 et augmente après chaque coup joué.
+ */
 static int minimax_recursif(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
                             char symbole_ia, char symbole_joueur,
                             char prochain_symbole, int profondeur) {
-  /* Chaque feuille reçoit son score du point de vue de l'IA. */
   EtatGrille etat = evaluer_grille(plateau, symbole_ia);
+  /*
+   * La profondeur départage les issues identiques : gagner tôt augmente le
+   * score, tandis que perdre tard le rapproche de zéro.
+   */
   if (etat == ETAT_VICTOIRE)
     return 10 - profondeur;
   if (etat == ETAT_DEFAITE)
@@ -126,6 +135,7 @@ static int minimax_recursif(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
       symbole_suivant = symbole_joueur;
     else
       symbole_suivant = symbole_ia;
+    /* Le coup simulé ajoute un niveau à la profondeur de recherche. */
     int score = minimax_recursif(plateau, symbole_ia, symbole_joueur,
                                  symbole_suivant, profondeur + 1);
     plateau[ligne][colonne] = ' ';
@@ -141,6 +151,7 @@ static int minimax_recursif(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
 int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
                            char symbole_ia, char symbole_joueur,
                            char prochain_symbole) {
+  /* Le plateau fourni est la racine de l'arbre de recherche : profondeur 0. */
   return minimax_recursif(plateau, symbole_ia, symbole_joueur,
                           prochain_symbole, 0);
 }
