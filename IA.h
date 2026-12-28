@@ -1,7 +1,7 @@
 #ifndef IA_H
 #define IA_H
 
-#include "personnalisation.h"
+#include "grille.h"
 
 /**
  * @brief Fait jouer l'IA au niveau facile.
@@ -46,6 +46,27 @@ void jouer_ia_facile(char symbole, int *ligne, int *colonne);
  */
 void jouer_ia_moyenne(char symbole, int *ligne, int *colonne,
                       Personnalisation *perso);
+
+/**
+ * @brief Calcule le résultat optimal d'une grille par minimax.
+ *
+ * Explore récursivement les coups des deux joueurs jusqu'à la fin de la
+ * partie, en supposant que chacun choisit les coups les plus favorables.
+ * Le plateau fourni est restauré après les simulations.
+ *
+ * @param plateau Grille à analyser.
+ * @param symbole_ia Symbole dont le score est maximisé.
+ * @param symbole_joueur Symbole de l'adversaire, qui minimise le score.
+ * @param prochain_symbole Symbole du joueur qui doit jouer ensuite.
+ * @return 1 si l'IA peut gagner, 0 si le meilleur résultat est un nul,
+ *         -1 si l'adversaire peut gagner.
+ * @warning Les symboles doivent être différents et distincts de l'espace ;
+ *          @p prochain_symbole doit être l'un d'eux.
+ */
+int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
+                           char symbole_ia, char symbole_joueur,
+                           char prochain_symbole);
+
 void jouer_ia_difficile(char symbole);
 void jouer_ia_expert(char symbole);
 #endif

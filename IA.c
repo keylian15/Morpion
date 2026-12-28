@@ -93,6 +93,40 @@ static EtatGrille evaluer_grille(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
   return ETAT_PARTIE_EN_COURS;
 }
 
+int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
+                           char symbole_ia, char symbole_joueur,
+                           char prochain_symbole) {
+  EtatGrille etat = evaluer_grille(plateau, symbole_ia);
+  if (etat == ETAT_VICTOIRE)
+    return 1;
+  if (etat == ETAT_DEFAITE)
+    return -1;
+  if (etat == ETAT_MATCH_NUL)
+    return 0;
+
+  int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
+  int nombre_cases_vides = trouver_cases_vides(plateau, cases_vides);
+  int maximiser = prochain_symbole == symbole_ia;
+  int meilleur_score = maximiser ? -2 : 2;
+
+  for (int i = 0; i < nombre_cases_vides; i++) {
+    int ligne = cases_vides[i] / TAILLE_GRILLE;
+    int colonne = cases_vides[i] % TAILLE_GRILLE;
+    plateau[ligne][colonne] = prochain_symbole;
+
+    char symbole_suivant = maximiser ? symbole_joueur : symbole_ia;
+    int score = calculer_score_minimax(plateau, symbole_ia, symbole_joueur,
+                                       symbole_suivant);
+    plateau[ligne][colonne] = ' ';
+
+    if ((maximiser && score > meilleur_score) ||
+        (!maximiser && score < meilleur_score))
+      meilleur_score = score;
+  }
+
+  return meilleur_score;
+}
+
 void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
   int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
   *ligne = 0;
