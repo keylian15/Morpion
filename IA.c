@@ -1,8 +1,14 @@
 #include "IA.h"
 #include "grille.h"
-#include "victoire.h"
 #include <stdlib.h>
 #include <string.h>
+
+typedef enum {
+  ETAT_DEFAITE,
+  ETAT_MATCH_NUL,
+  ETAT_PARTIE_EN_COURS,
+  ETAT_VICTOIRE
+} EtatGrille;
 
 /**
  * @brief Recherche les cases libres de la grille.
@@ -36,6 +42,43 @@ static int trouver_cases_vides(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
   return nombre_cases_vides;
 }
 
+static int a_aligne(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
+                    char symbole) {
+  for (int i = 0; i < TAILLE_GRILLE; i++) {
+    if ((plateau[i][0] == symbole && plateau[i][1] == symbole &&
+         plateau[i][2] == symbole) ||
+        (plateau[0][i] == symbole && plateau[1][i] == symbole &&
+         plateau[2][i] == symbole))
+      return 1;
+  }
+
+  return (plateau[0][0] == symbole && plateau[1][1] == symbole &&
+          plateau[2][2] == symbole) ||
+         (plateau[0][2] == symbole && plateau[1][1] == symbole &&
+          plateau[2][0] == symbole);
+}
+
+static EtatGrille evaluer_grille(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
+                                 char symbole) {
+  if (a_aligne(plateau, symbole))
+    return ETAT_VICTOIRE;
+
+  for (int ligne = 0; ligne < TAILLE_GRILLE; ligne++) {
+    for (int colonne = 0; colonne < TAILLE_GRILLE; colonne++) {
+      char autre_symbole = plateau[ligne][colonne];
+      if (autre_symbole != ' ' && autre_symbole != symbole &&
+          a_aligne(plateau, autre_symbole))
+        return ETAT_DEFAITE;
+    }
+  }
+
+  int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
+  if (trouver_cases_vides(plateau, cases_vides) == 0)
+    return ETAT_MATCH_NUL;
+
+  return ETAT_PARTIE_EN_COURS;
+}
+
 void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
   int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
   *ligne = 0;
@@ -59,13 +102,6 @@ void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
 /**
  * @brief Teste si @p symbole gagne sur une case vide.
  *
- * On passe nb_coups = 9 volontairement à verifier_reussite : ça évite
- * qu'elle renvoie 3 (partie en cours). Elle renvoie alors 'tour' s'il y a
- * un alignement, 0 sinon. Ne pas "corriger" ce 9 en nb_coups réel.
- * 'tour' doit être le numéro du joueur qui possède 'symbole'
- * (1 = humain, 2 = IA), car verifier_reussite renvoie 'tour' et non
- * le symbole gagnant.
- *
  * Une copie locale de la grille est utilisée pour chaque recherche. Le symbole
  * est placé temporairement sur une case puis retiré juste après l'évaluation.
  * Cette restauration garantit que chaque case suivante est testée à partir de
@@ -73,14 +109,12 @@ void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
  * grille globale.
  *
  * @param symbole Symbole à simuler sur une case vide.
- * @param tour Joueur représenté par @p symbole : 1 pour le joueur humain ou
- *             2 pour l'IA.
  * @param ligne Adresse recevant la ligne gagnante, en coordonnées affichées.
  * @param colonne Adresse recevant la colonne gagnante, en coordonnées
  *                affichées.
  * @return 1 si un coup gagnant est trouvé, 0 sinon.
  */
-static int trouver_coup(char symbole, int tour, int *ligne, int *colonne) {
+static int trouver_coup(char symbole, int *ligne, int *colonne) {
   int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
   char simulation[TAILLE_GRILLE][TAILLE_GRILLE];
   memcpy(simulation, grille, sizeof simulation);
@@ -91,13 +125,10 @@ static int trouver_coup(char symbole, int tour, int *ligne, int *colonne) {
     int ligne_case = cases_vides[i] / TAILLE_GRILLE;
     int colonne_case = cases_vides[i] % TAILLE_GRILLE;
     simulation[ligne_case][colonne_case] = symbole;
-    // On passe volontairement nb_coups = 9 pour forcer verifier_reussite à
-    // renvoyer 0 ou tour, pas partie en cours (3)
-    int resultat =
-        verifier_reussite(simulation, tour, TAILLE_GRILLE * TAILLE_GRILLE);
+    EtatGrille resultat = evaluer_grille(simulation, symbole);
     simulation[ligne_case][colonne_case] = ' ';
 
-    if (resultat == tour) {
+    if (resultat == ETAT_VICTOIRE) {
       *ligne = ligne_case + 1;
       *colonne = colonne_case + 1;
       return 1;
@@ -121,13 +152,13 @@ void jouer_ia_moyenne(char symbole, int *ligne, int *colonne,
   }
 
   /* 2. Sinon, joue immédiatement si une case vide permet la victoire. */
-  if (trouver_coup(symbole, 2, ligne, colonne)) {
+  if (trouver_coup(symbole, ligne, colonne)) {
     grille[*ligne - 1][*colonne - 1] = symbole;
     return;
   }
 
   /* 3. À défaut de victoire immédiate, bloque celle du joueur. */
-  if (trouver_coup(symbole_joueur, 1, ligne, colonne)) {
+  if (trouver_coup(symbole_joueur, ligne, colonne)) {
     grille[*ligne - 1][*colonne - 1] = symbole;
     return;
   }
