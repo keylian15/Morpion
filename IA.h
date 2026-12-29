@@ -70,6 +70,21 @@ int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
                            char symbole_ia, char symbole_joueur,
                            char prochain_symbole);
 
+/**
+ * @brief Fait jouer l'IA au niveau difficile.
+ *
+ * Évalue les coups légaux avec Minimax. Dans environ 70 % des cas, choisit
+ * aléatoirement parmi les coups au meilleur score ; dans les 30 % restants,
+ * choisit parmi les autres coups légaux pour laisser une chance au joueur.
+ * S'il n'existe aucun coup moins bon, choisit tout de même un meilleur coup.
+ *
+ * @param symbole Symbole utilisé par l'IA.
+ * @param ligne Adresse recevant la ligne jouée, en coordonnées de 1 à
+ *              TAILLE_GRILLE. Vaut 0 si aucun coup n'est joué.
+ * @param colonne Adresse recevant la colonne jouée, en coordonnées de 1 à
+ *                TAILLE_GRILLE. Vaut 0 si aucun coup n'est joué.
+ * @warning Les pointeurs @p ligne et @p colonne doivent être non NULL.
+ */
 void jouer_ia_difficile(char symbole, int *ligne, int *colonne);
 
 /**
