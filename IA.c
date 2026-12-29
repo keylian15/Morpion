@@ -246,46 +246,98 @@ void jouer_ia_moyenne(char symbole, int *ligne, int *colonne,
   jouer_ia_facile(symbole, ligne, colonne);
 }
 
-void jouer_ia_difficile(char symbole) {
-  // Implémentation de l'IA difficile
-}
-
-void jouer_ia_expert(char symbole, int *ligne, int *colonne) {
-  *ligne = 0;
-  *colonne = 0;
-
-  char symbole_joueur = '\0';
-  for (int ligne_case = 0; ligne_case < TAILLE_GRILLE; ligne_case++) {
-    for (int colonne_case = 0; colonne_case < TAILLE_GRILLE; colonne_case++) {
-      char symbole_case = grille[ligne_case][colonne_case];
+static int evaluer_coups_legaux(char symbole, char *symbole_joueur,
+                                int cases_vides[], int scores[]) {
+  *symbole_joueur = '\0';
+  for (int ligne = 0; ligne < TAILLE_GRILLE; ligne++) {
+    for (int colonne = 0; colonne < TAILLE_GRILLE; colonne++) {
+      char symbole_case = grille[ligne][colonne];
       if (symbole_case != ' ' && symbole_case != symbole) {
-        symbole_joueur = symbole_case;
+        *symbole_joueur = symbole_case;
         break;
       }
     }
-    if (symbole_joueur != '\0')
+    if (*symbole_joueur != '\0')
       break;
   }
 
-  if (symbole_joueur == '\0')
-    return;
+  if (*symbole_joueur == '\0')
+    return 0;
 
-  int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
   int nombre_cases_vides = trouver_cases_vides(grille, cases_vides);
-  int meilleur_score = -11;
-  int meilleur_index = -1;
-
   for (int i = 0; i < nombre_cases_vides; i++) {
     int ligne_case = cases_vides[i] / TAILLE_GRILLE;
     int colonne_case = cases_vides[i] % TAILLE_GRILLE;
     char simulation[TAILLE_GRILLE][TAILLE_GRILLE];
     memcpy(simulation, grille, sizeof simulation);
     simulation[ligne_case][colonne_case] = symbole;
+    scores[i] = calculer_score_minimax(simulation, symbole, *symbole_joueur,
+                                      *symbole_joueur);
+  }
 
-    int score = calculer_score_minimax(simulation, symbole, symbole_joueur,
-                                       symbole_joueur);
-    if (score > meilleur_score) {
-      meilleur_score = score;
+  return nombre_cases_vides;
+}
+
+void jouer_ia_difficile(char symbole, int *ligne, int *colonne) {
+  *ligne = 0;
+  *colonne = 0;
+
+  int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
+  int scores[TAILLE_GRILLE * TAILLE_GRILLE];
+  char symbole_joueur;
+  int nombre_cases_vides =
+      evaluer_coups_legaux(symbole, &symbole_joueur, cases_vides, scores);
+  if (nombre_cases_vides == 0)
+    return;
+
+  int meilleur_score = -11;
+  for (int i = 0; i < nombre_cases_vides; i++) {
+    if (scores[i] > meilleur_score)
+      meilleur_score = scores[i];
+  }
+
+  int meilleurs_coups[TAILLE_GRILLE * TAILLE_GRILLE];
+  int autres_coups[TAILLE_GRILLE * TAILLE_GRILLE];
+  int nombre_meilleurs = 0;
+  int nombre_autres = 0;
+  for (int i = 0; i < nombre_cases_vides; i++) {
+    if (scores[i] == meilleur_score)
+      meilleurs_coups[nombre_meilleurs++] = cases_vides[i];
+    else
+      autres_coups[nombre_autres++] = cases_vides[i];
+  }
+
+  int index_choisi;
+  if (rand() % 100 < 70 || nombre_autres == 0)
+    index_choisi = meilleurs_coups[rand() % nombre_meilleurs];
+  else
+    index_choisi = autres_coups[rand() % nombre_autres];
+
+  int ligne_case = index_choisi / TAILLE_GRILLE;
+  int colonne_case = index_choisi % TAILLE_GRILLE;
+  grille[ligne_case][colonne_case] = symbole;
+  *ligne = ligne_case + 1;
+  *colonne = colonne_case + 1;
+}
+
+void jouer_ia_expert(char symbole, int *ligne, int *colonne) {
+  *ligne = 0;
+  *colonne = 0;
+
+  int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
+  int scores[TAILLE_GRILLE * TAILLE_GRILLE];
+  char symbole_joueur;
+  int nombre_cases_vides =
+      evaluer_coups_legaux(symbole, &symbole_joueur, cases_vides, scores);
+  if (nombre_cases_vides == 0)
+    return;
+
+  int meilleur_score = -11;
+  int meilleur_index = -1;
+
+  for (int i = 0; i < nombre_cases_vides; i++) {
+    if (scores[i] > meilleur_score) {
+      meilleur_score = scores[i];
       meilleur_index = cases_vides[i];
     }
   }

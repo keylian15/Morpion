@@ -70,7 +70,7 @@ int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
                            char symbole_ia, char symbole_joueur,
                            char prochain_symbole);
 
-void jouer_ia_difficile(char symbole);
+void jouer_ia_difficile(char symbole, int *ligne, int *colonne);
 
 /**
  * @brief Fait jouer l'IA au niveau expert.

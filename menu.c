@@ -93,14 +93,15 @@ void afficher_menu(void) {
       printf("  " GRAS CYAN "1." RESET " Deux joueurs\n");
       printf("  " GRAS CYAN "2." RESET " Contre l'IA facile\n");
       printf("  " GRAS CYAN "3." RESET " Contre l'IA moyenne\n");
-      printf("  " GRAS CYAN "4." RESET " Contre l'IA expert\n");
+      printf("  " GRAS CYAN "4." RESET " Contre l'IA difficile\n");
+      printf("  " GRAS CYAN "5." RESET " Contre l'IA expert\n");
 
       if (!lire_int("Mode : ", &mode_choisi))
         break;
 
       Partie p;
       // Verification du choix du mode et initialisation de la partie
-      if (mode_choisi >= 1 && mode_choisi <= 4) {
+      if (mode_choisi >= 1 && mode_choisi <= 5) {
         // Choix du mode de jeu en fonction du choix de l'utilisateur
         const char *mode;
         if (mode_choisi == 1)
@@ -109,6 +110,8 @@ void afficher_menu(void) {
           mode = "ordi";
         else if (mode_choisi == 3)
           mode = "ia_mid";
+        else if (mode_choisi == 4)
+          mode = "ia_dif";
         else
           mode = "ia_exp";
 

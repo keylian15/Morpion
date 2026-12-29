@@ -19,7 +19,7 @@
 
 static int est_contre_ia(const char *mode) {
   return strcmp(mode, "ordi") == 0 || strcmp(mode, "ia_mid") == 0 ||
-         strcmp(mode, "ia_exp") == 0;
+         strcmp(mode, "ia_dif") == 0 || strcmp(mode, "ia_exp") == 0;
 }
 
 static const char *libelle_mode(const char *mode) {
@@ -27,6 +27,8 @@ static const char *libelle_mode(const char *mode) {
     return "Contre l'IA facile";
   if (strcmp(mode, "ia_mid") == 0)
     return "Contre l'IA moyenne";
+  if (strcmp(mode, "ia_dif") == 0)
+    return "Contre l'IA difficile";
   if (strcmp(mode, "ia_exp") == 0)
     return "Contre l'IA expert";
   return "Deux joueurs";
