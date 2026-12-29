@@ -39,6 +39,10 @@ void partie_contre_ia(Partie *p, int niveau) {
     } else {
       if (niveau == 2)
         jouer_ia_moyenne(symbole, &ligne, &colonne, &p->personnalisation);
+      else if (niveau == 3)
+        jouer_ia_difficile(symbole, &ligne, &colonne);
+      else if (niveau == 4)
+        jouer_ia_expert(symbole, &ligne, &colonne);
       else
         jouer_ia_facile(symbole, &ligne, &colonne);
     }

@@ -44,6 +44,8 @@ void afficher_statistiques_joueurs(void) {
   StatistiquesMode deux_joueurs = {0, 0, 0, 0};
   StatistiquesMode ia_facile = {0, 0, 0, 0};
   StatistiquesMode ia_moyenne = {0, 0, 0, 0};
+  StatistiquesMode ia_difficile = {0, 0, 0, 0};
+  StatistiquesMode ia_expert = {0, 0, 0, 0};
   struct dirent *entree;
   char grille_precedente[TAILLE_GRILLE][TAILLE_GRILLE];
   int fichiers_ignores = 0;
@@ -92,6 +94,10 @@ void afficher_statistiques_joueurs(void) {
       ajouter_resultat(&ia_facile, partie.etat);
     else if (strcmp(partie.mode, "ia_mid") == 0)
       ajouter_resultat(&ia_moyenne, partie.etat);
+    else if (strcmp(partie.mode, "ia_dif") == 0)
+      ajouter_resultat(&ia_difficile, partie.etat);
+    else if (strcmp(partie.mode, "ia_exp") == 0)
+      ajouter_resultat(&ia_expert, partie.etat);
     else
       fichiers_ignores++;
   }
@@ -99,7 +105,8 @@ void afficher_statistiques_joueurs(void) {
   memcpy(grille, grille_precedente, sizeof(grille));
 
   if (deux_joueurs.parties == 0 && ia_facile.parties == 0 &&
-      ia_moyenne.parties == 0)
+      ia_moyenne.parties == 0 && ia_difficile.parties == 0 &&
+      ia_expert.parties == 0)
     printf("Aucune partie terminée dans les sauvegardes.\n\n");
 
   afficher_statistiques_mode("Parties entre deux joueurs", &deux_joueurs,
@@ -108,6 +115,10 @@ void afficher_statistiques_joueurs(void) {
                              "IA");
   afficher_statistiques_mode("Parties contre l'IA moyenne", &ia_moyenne,
                              "Joueur", "IA");
+  afficher_statistiques_mode("Parties contre l'IA difficile", &ia_difficile,
+                             "Joueur", "IA");
+  afficher_statistiques_mode("Parties contre l'IA expert", &ia_expert, "Joueur",
+                             "IA");
 
   if (fichiers_ignores > 0)
     printf(ROUGE "Attention : %d sauvegarde(s) invalide(s) ou inconnue(s) "
