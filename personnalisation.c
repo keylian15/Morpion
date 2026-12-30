@@ -496,9 +496,9 @@ void modifier_caractere(char *caractere, char interdit) {
 void menu_personnalisation_plateau(StylePlateau *p) {
   int choix = 0;
   const char *message = "  " GRAS CYAN "1." RESET " Caractère horizontal\n"
-                        "  " GRAS CYAN "2." RESET " Couleur horizontal\n"
+                        "  " GRAS CYAN "2." RESET " Couleur horizontale\n"
                         "  " GRAS CYAN "3." RESET " Caractère vertical\n"
-                        "  " GRAS CYAN "4." RESET " Couleur vertical\n"
+                        "  " GRAS CYAN "4." RESET " Couleur verticale\n"
                         "  " GRAS CYAN "5." RESET " Caractère croisement\n"
                         "  " GRAS CYAN "6." RESET " Couleur croisement\n"
                         "  " GRAS CYAN "0." RESET " Retour\n"
