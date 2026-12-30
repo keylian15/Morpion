@@ -1,8 +1,11 @@
 #include "utils.h"
 #include "couleurs.h"
+#include <limits.h> // INT_MIN, INT_MAX
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdlib.h> // strtol
 #include <string.h>
+#include <string.h> // strchr
 
 #ifdef _WIN32
 #include <conio.h>
@@ -43,62 +46,102 @@ static void vider_ligne(void) {
  *       saisie invalide d'une fin d'entrée.
  */
 int lire_int(const char *msg, int *val) {
+  char buffer[64];
+  char *fin;
+
   printf("%s", msg); /* affiche le message */
 
-  /* scanf retourne le nombre de conversions reussies :
-   * 1 = entier lu ; 0 = texte non numerique ; EOF = fin de l'entree. */
-  if (scanf("%d", val) != 1) {
-    /* Saisie invalide : on jette la ligne fautive pour ne pas
-     * relire la meme erreur au prochain appel.
-     * Si on est en fin d'entree (EOF), il n'y a rien a vider. */
-    if (!feof(stdin))
-      vider_ligne();
+  /* Lit une ligne depuis l'entree standard.
+   * Retourne 0 en cas d'erreur ou de fin d'entree (EOF). */
+  if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
     return 0;
   }
 
-  vider_ligne();
+  /* Vérifie que la saisie tient sur une seule ligne.
+   * Si aucun retour à la ligne n'est trouvé, le tampon est trop petit :
+   * on vide le reste de la ligne et on refuse la saisie. */
+  char *newline = strchr(buffer, '\n');
+  if (newline == NULL) {
+    vider_ligne();
+    return 0;
+  }
+  *newline = '\0';
+
+  /* Refuse une saisie vide. */
+  if (buffer[0] == '\0') {
+    return 0;
+  }
+
+  /* Convertit la saisie en entier et vérifie que :
+   * - la conversion a réussi ;
+   * - aucun caractère invalide ne suit le nombre ;
+   * - la valeur tient dans un int. */
+  long long nombre = strtoll(buffer, &fin, 10);
+
+  if (*fin != '\0' || fin == buffer || nombre < INT_MIN || nombre > INT_MAX) {
+    return 0;
+  }
+
+  *val = (int)nombre; /* stocke l'entier converti */
   return 1;
 }
 
 int lire_char(const char *msg, char *val) {
-  printf("%s", msg);
+  char buffer[64];
 
-  if (scanf(" %c", val) != 1) {
-    if (!feof(stdin))
-      vider_ligne();
+  printf("%s", msg); /* affiche le message */
+
+  /* Lit une ligne depuis l'entree standard.
+   * Retourne 0 en cas d'erreur ou de fin d'entree (EOF). */
+  if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
     return 0;
   }
 
-  char reste;
-  if (scanf("%c", &reste) == 1 && reste != '\n') {
+  /* Vérifie que la saisie tient sur une seule ligne.
+   * Si aucun retour à la ligne n'est trouvé, on vide le reste
+   * de la ligne et on refuse la saisie. */
+  char *newline = strchr(buffer, '\n');
+  if (newline == NULL) {
     vider_ligne();
     return 0;
   }
+  *newline = '\0';
+
+  /* Refuse une saisie vide ou contenant plusieurs caractères. */
+  if (buffer[0] == '\0' || buffer[1] != '\0') {
+    return 0;
+  }
+
+  *val = buffer[0]; /* stocke le caractère saisi */
   return 1;
 }
 
 int lire_chaine(const char *msg, char *val, int taille) {
-  printf("%s", msg);
+  printf("%s", msg); /* affiche le message */
 
+  /* Lit une ligne depuis l'entree standard.
+   * Retourne 0 en cas d'erreur ou de fin d'entree (EOF). */
   if (fgets(val, taille, stdin) == NULL) {
     return 0;
   }
 
-  /* Vérifie si le retour à la ligne a été lu */
+  /* Vérifie que le retour à la ligne a été lu.
+   * Si aucun retour n'est trouvé, la saisie dépasse la taille autorisée :
+   * on vide le reste de la ligne et on refuse la saisie. */
   char *fin = strchr(val, '\n');
 
-  if (fin != NULL) {
-    *fin = '\0';
-  } else {
-    /* La saisie dépasse la taille autorisée */
+  if (fin == NULL) {
     vider_ligne();
     return 0;
   }
 
-  /* Refuse une chaîne vide */
+  *fin = '\0'; /* supprime le retour à la ligne */
+
+  /* Refuse une chaîne vide. */
   if (val[0] == '\0') {
     return 0;
   }
+
   return 1;
 }
 
