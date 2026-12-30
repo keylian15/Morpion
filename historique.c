@@ -102,7 +102,7 @@ static int comparer_recent(const void *a, const void *b) {
  * Retourne : nombre de parties, ou -1 si memoire insuffisante. */
 static int charger_toutes(Partie **liste, int *ignorees) {
   char grille_sauvee[TAILLE_GRILLE][TAILLE_GRILLE];
-  struct dirent *e;
+  const struct dirent *e;
   int n = 0;
   int capacite = 0;
 

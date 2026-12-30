@@ -10,10 +10,11 @@
  * représentent pas des scores Minimax.
  */
 typedef enum {
-  ETAT_DEFAITE = 0,         /**< L'adversaire a aligné ses symboles. */
-  ETAT_MATCH_NUL = 1,       /**< La grille est pleine sans alignement gagnant. */
-  ETAT_PARTIE_EN_COURS = 2, /**< Il reste des cases et aucun joueur n'a gagné. */
-  ETAT_VICTOIRE = 3         /**< Le symbole évalué a aligné ses symboles. */
+  ETAT_DEFAITE = 0,   /**< L'adversaire a aligné ses symboles. */
+  ETAT_MATCH_NUL = 1, /**< La grille est pleine sans alignement gagnant. */
+  ETAT_PARTIE_EN_COURS =
+      2,            /**< Il reste des cases et aucun joueur n'a gagné. */
+  ETAT_VICTOIRE = 3 /**< Le symbole évalué a aligné ses symboles. */
 } EtatGrille;
 
 /**
@@ -32,23 +33,21 @@ typedef enum {
  * @return Nombre de cases libres trouvées, de 0 à
  *         TAILLE_GRILLE * TAILLE_GRILLE.
  */
-static int trouver_cases_vides(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
-                               int cases_vides[TAILLE_GRILLE *
-                                               TAILLE_GRILLE]) {
+static int trouver_cases_vides(const char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
+                               int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE]) {
   int nombre_cases_vides = 0;
 
   for (int ligne = 0; ligne < TAILLE_GRILLE; ligne++) {
     for (int colonne = 0; colonne < TAILLE_GRILLE; colonne++) {
       if (plateau[ligne][colonne] == ' ')
-        cases_vides[nombre_cases_vides++] =
-            ligne * TAILLE_GRILLE + colonne;
+        cases_vides[nombre_cases_vides++] = ligne * TAILLE_GRILLE + colonne;
     }
   }
 
   return nombre_cases_vides;
 }
 
-static int a_aligne(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
+static int a_aligne(const char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
                     char symbole) {
   for (int i = 0; i < TAILLE_GRILLE; i++) {
     if ((plateau[i][0] == symbole && plateau[i][1] == symbole &&
@@ -152,8 +151,8 @@ int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
                            char symbole_ia, char symbole_joueur,
                            char prochain_symbole) {
   /* Le plateau fourni est la racine de l'arbre de recherche : profondeur 0. */
-  return minimax_recursif(plateau, symbole_ia, symbole_joueur,
-                          prochain_symbole, 0);
+  return minimax_recursif(plateau, symbole_ia, symbole_joueur, prochain_symbole,
+                          0);
 }
 
 void jouer_ia_facile(char symbole, int *ligne, int *colonne) {
@@ -195,8 +194,7 @@ static int trouver_coup(char symbole, int *ligne, int *colonne) {
   int cases_vides[TAILLE_GRILLE * TAILLE_GRILLE];
   char simulation[TAILLE_GRILLE][TAILLE_GRILLE];
   memcpy(simulation, grille, sizeof simulation);
-  int nombre_cases_vides =
-      trouver_cases_vides(simulation, cases_vides);
+  int nombre_cases_vides = trouver_cases_vides(simulation, cases_vides);
 
   for (int i = 0; i < nombre_cases_vides; i++) {
     int ligne_case = cases_vides[i] / TAILLE_GRILLE;
@@ -272,7 +270,7 @@ static int evaluer_coups_legaux(char symbole, char *symbole_joueur,
     memcpy(simulation, grille, sizeof simulation);
     simulation[ligne_case][colonne_case] = symbole;
     scores[i] = calculer_score_minimax(simulation, symbole, *symbole_joueur,
-                                      *symbole_joueur);
+                                       *symbole_joueur);
   }
 
   return nombre_cases_vides;

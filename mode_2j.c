@@ -12,18 +12,17 @@
 
 void deux_joueurs(Partie *p) {
   int ligne, colonne;
-  int tour;
-  char symbole;
   bool gameover = false;
 
   while (!gameover) {
     /* J1 commence toujours : nb_coups pair -> J1, impair -> J2 */
-    tour = (p->nb_coups % 2 == 0) ? 1 : 2;
-    symbole = (tour == 1) ? p->personnalisation.joueurs[0].caractere
-                          : p->personnalisation.joueurs[1].caractere;
+    int tour = (p->nb_coups % 2 == 0) ? 1 : 2;
+    char symbole = (tour == 1) ? p->personnalisation.joueurs[0].caractere
+                               : p->personnalisation.joueurs[1].caractere;
 
     /* Tour du joueur 1 ou 2 */
-    printf("Tour de %s (joueur %d) (symbole: %c):\n", p->personnalisation.joueurs[tour - 1].pseudo, tour, symbole);
+    printf("Tour de %s (joueur %d) (symbole: %c):\n",
+           p->personnalisation.joueurs[tour - 1].pseudo, tour, symbole);
 
     while (!lire_case(&ligne, &colonne)) {
       if (feof(stdin))

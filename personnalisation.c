@@ -409,7 +409,7 @@ void modifier_couleur(Couleur *c) {
 
 void modifier_pseudo(ConfigJoueur *joueur) {
   char pseudo[32];
-  char *message = "\nNouveau pseudo " FAIBLE GRIS "(0 : retour): " RESET;
+  const char *message = "\nNouveau pseudo " FAIBLE GRIS "(0 : retour): " RESET;
 
   while (1) {
     if (!lire_chaine(message, pseudo, sizeof(pseudo))) {
@@ -436,7 +436,7 @@ void modifier_pseudo(ConfigJoueur *joueur) {
 
 void modifier_message_victoire(ConfigJoueur *joueur) {
   char message_victoire[128];
-  char *message =
+  const char *message =
       "\nNouveau message de victoire " FAIBLE GRIS "(0 : retour): " RESET;
 
   while (1) {
