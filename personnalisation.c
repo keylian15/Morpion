@@ -435,14 +435,14 @@ void modifier_pseudo(ConfigJoueur *joueur) {
 }
 
 void modifier_message_victoire(ConfigJoueur *joueur) {
-  char message_victoire[128];
+  char message_victoire[128] = "";
   const char *message =
       "\nNouveau message de victoire " FAIBLE GRIS "(0 : retour): " RESET;
 
   while (1) {
     if (!lire_chaine(message, message_victoire, sizeof(message_victoire))) {
       if (feof(stdin)) { /* Fin d'entree, Ctrl+D ou Ctrl+Z */
-        break;
+        return;
       }
 
       afficher_message_compte_a_rebours(
