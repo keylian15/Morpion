@@ -161,7 +161,7 @@ void afficher_menu(void) {
         if (p.etat == 3)
           relancer_partie(&p);
         else
-          afficher_resultat(p); /* partie finie : on affiche seulement */
+          afficher_resultat(&p); /* partie finie : on affiche seulement */
       }
       break;
     }

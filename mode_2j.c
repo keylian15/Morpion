@@ -48,7 +48,7 @@ void deux_joueurs(Partie *p) {
     sauvegarder_partie(p);
 
     if (p->etat != 3) {
-      afficher_resultat(*p);
+      afficher_resultat(p);
       gameover = true;
     }
   }

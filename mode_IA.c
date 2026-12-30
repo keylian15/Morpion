@@ -54,7 +54,7 @@ void partie_contre_ia(Partie *p, int niveau) {
     sauvegarder_partie(p);
 
     if (p->etat != 3) {
-      afficher_resultat(*p);
+      afficher_resultat(p);
       partie_terminee = true;
     }
   }
