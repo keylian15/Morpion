@@ -35,17 +35,31 @@ static const char *libelle_mode(const char *mode) {
 }
 
 /* Texte colore de l'etat d'une partie (en mode IA, le joueur 2 est l'IA). */
-static const char *libelle_etat(const Partie *p) {
+/* Construit le libellé du résultat en utilisant les pseudos personnalisés.
+ * Le message est écrit dans le tampon fourni par l'appelant. */
+static void libelle_etat(const Partie *p, char *message, size_t taille) {
   switch (p->etat) {
   case 0:
-    return ROUGE "Match nul" RESET;
+    snprintf(message, taille, ROUGE "Match nul" RESET);
+    break;
+
   case 1:
-    return VERT "Victoire Joueur 1" RESET;
+    snprintf(message, taille, VERT "Victoire %s" RESET,
+             p->personnalisation.joueurs[0].pseudo);
+    break;
+
   case 2:
-    return est_contre_ia(p->mode) ? VERT "Victoire IA" RESET
-                                  : VERT "Victoire Joueur 2" RESET;
+    if (est_contre_ia(p->mode)) {
+      snprintf(message, taille, VERT "Victoire IA" RESET);
+    } else {
+      snprintf(message, taille, VERT "Victoire %s" RESET,
+               p->personnalisation.joueurs[1].pseudo);
+    }
+    break;
+
   default:
-    return JAUNE "En cours" RESET;
+    snprintf(message, taille, JAUNE "En cours" RESET);
+    break;
   }
 }
 
@@ -64,11 +78,14 @@ static void afficher_entry(const Partie *p, int numero) {
   char date[40];
   formater_date(p->id, date, sizeof(date));
 
-  printf(" " GRAS CYAN "Partie N° %d" RESET
-         " | %s | %-19s | J1 '%c' | J2 '%c' | %s\n",
+  char etat[128];
+  libelle_etat(p, etat, sizeof(etat));
+
+  printf(" " GRAS CYAN "Partie N° %3d" RESET
+         " | %s | %-21s | J1 '%c' | J2 '%c' | %s\n",
          numero, date, libelle_mode(p->mode),
          p->personnalisation.joueurs[0].caractere,
-         p->personnalisation.joueurs[1].caractere, libelle_etat(p));
+         p->personnalisation.joueurs[1].caractere, etat);
 }
 
 /* ========== Chargement de la liste ========== */
@@ -231,8 +248,11 @@ static void afficher_etape(const Partie *p, int etape, const char *info) {
            p->coups[etape - 1].colonne);
   printf("\n");
 
-  if (etape == p->nb_coups)
-    printf("Résultat : %s\n", libelle_etat(p));
+  if (etape == p->nb_coups) {
+    char etat[128];
+    libelle_etat(p, etat, sizeof(etat));
+    printf("Résultat : %s\n", etat);
+  }
   if (info != NULL)
     printf("%s\n", info);
 
