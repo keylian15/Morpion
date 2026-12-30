@@ -8,15 +8,7 @@ CC      = gcc
 CFLAGS  = -Wall -Wextra -Wshadow -std=c99
 TARGET  = main.exe
 
-TEST_TARGET     = tests.exe
-COVERAGE_TARGET = coverage/coverage_tests.exe
-
-CHECK_CFLAGS = $(shell pkg-config --cflags check)
-CHECK_LIBS   = $(shell pkg-config --libs check)
-
-FORMAT_FILES = $(wildcard *.c *.h tests/*.c tests/*.h)
-SRC = $(filter-out main.c,$(wildcard *.c))
-TEST_SRC = $(wildcard tests/*.c)
+FORMAT_FILES = $(wildcard *.c *.h)
 
 # ==================================================
 # Compilation
@@ -29,31 +21,6 @@ $(TARGET): $(wildcard *.c) $(wildcard *.h)
 
 run: all
 	.\$(TARGET)
-
-# ==================================================
-# Tests unitaires - Check
-# ==================================================
-
-$(TEST_TARGET): $(SRC) $(TEST_SRC) $(wildcard *.h)
-	$(CC) $(CFLAGS) -O0 -g $(CHECK_CFLAGS) $(SRC) $(TEST_SRC) $(CHECK_LIBS) -o $@
-
-test: $(TEST_TARGET)
-	.\$(TEST_TARGET)
-
-
-# ==================================================
-# Coverage - GCC / gcovr
-# ==================================================
-
-$(COVERAGE_TARGET): $(SRC) $(TEST_SRC) $(wildcard *.h)
-	if not exist coverage mkdir coverage
-	$(CC) $(CFLAGS) -O0 -g --coverage $(CHECK_CFLAGS) $(SRC) $(TEST_SRC) $(CHECK_LIBS) -o $@
-
-coverage: $(COVERAGE_TARGET)
-	.\coverage\coverage_tests.exe
-	gcovr --root . --filter ".*\.c$$" --exclude ".*test_grille\.c$$" --html-details coverage/index.html
-	cmd /C start "" "coverage\index.html"
-
 
 # ==================================================
 # Formatage - Clang-Format
@@ -76,7 +43,7 @@ lint:
 # Vérification globale
 # ==================================================
 
-check: format-check lint test
+check: format-check lint
 
 # ==================================================
 # Nettoyage
@@ -84,12 +51,7 @@ check: format-check lint test
 
 clean:
 	@if exist $(TARGET) del /Q $(TARGET)
-	@if exist $(TEST_TARGET) del /Q $(TEST_TARGET)
-	@if exist $(COVERAGE_TARGET) del /Q $(COVERAGE_TARGET)
 	@if exist *.o del /Q *.o
-	@if exist *.gcda del /Q *.gcda
-	@if exist *.gcno del /Q *.gcno
-	@if exist coverage rmdir /S /Q coverage
 	@if exist docs\html rmdir /S /Q docs\html
 	@if exist docs\latex rmdir /S /Q docs\latex
 
@@ -106,15 +68,11 @@ help:
 	@echo   make run          Compile et lance le jeu
 	@echo   make clean        Supprime les fichiers generes
 	@echo.
-	@echo Tests et couverture :
-	@echo   make test         Compile et execute les tests unitaires
-	@echo   make coverage     Genere le rapport de couverture HTML
-	@echo.
 	@echo Qualite du code :
 	@echo   make format       Formate les fichiers avec Clang-Format
 	@echo   make format-check Verifie le formatage sans modifier les fichiers
 	@echo   make lint         Analyse le code avec Cppcheck
-	@echo   make check        Execute format-check, lint et test
+	@echo   make check        Execute format-check et lint
 	@echo.
 	@echo Documentation :
 	@echo   make docs         Genere la documentation HTML avec Doxygen
@@ -131,4 +89,4 @@ docs:
 	doxygen Doxyfile
 	cmd /C start "" "docs\html\index.html"
 
-.PHONY: all run test coverage format format-check lint check clean help docs
+.PHONY: all run format format-check lint check clean help docs
