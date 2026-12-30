@@ -21,8 +21,8 @@ void deux_joueurs(Partie *p) {
                                : p->personnalisation.joueurs[1].caractere;
 
     /* Tour du joueur 1 ou 2 */
-    printf("Tour de %s (joueur %d) (symbole: %c):\n",
-           p->personnalisation.joueurs[tour - 1].pseudo, tour, symbole);
+    printf("Tour de %s (symbole: %c):\n",
+           p->personnalisation.joueurs[tour - 1].pseudo, symbole);
 
     while (!lire_case(&ligne, &colonne)) {
       if (feof(stdin))
