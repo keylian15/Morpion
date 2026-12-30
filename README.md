@@ -2,7 +2,7 @@
 
 Morpion en C pour Windows, réalisé dans le cadre du Bureau d'Études Informatique (EILCO).
 
-- Plusieurs niveaux d'IA (facile, moyenne)
+- Plusieurs niveaux d'IA (facile, moyenne, difficile, experte)
 - Sauvegarde et chargement des parties
 - Personnalisation (couleurs, symboles)
 - Historique : revoir une partie coup par coup et la reprendre
