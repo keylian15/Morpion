@@ -17,7 +17,7 @@ void help_and_rules(void) {
   /* ---------- Aide ---------- */
   printf(GRAS JAUNE "  [ AIDE ]" RESET "\n");
   printf("  " VERT_CLAIR "•" RESET " Les saisies se font entre " GRAS VERT_CLAIR
-         "1" RESET " et " GRAS VERT_CLAIR "3" RESET ".\n");
+         "1" RESET " et " GRAS VERT_CLAIR "3" RESET " pour la grille.\n");
   printf("  " MAGENTA_CLAIR "•" RESET " Personnalisation " GRAS MAGENTA_CLAIR
          "5" RESET " du menu : " GRAS "couleurs" RESET " et " GRAS
          "symboles" RESET ".\n");
@@ -86,18 +86,30 @@ void afficher_menu(void) {
 
     switch (choix) {
     case 1: { // Nouvelle Partie
-      afficher_logo("Nouvelle partie");
-
-      /* Le joueur choisit entre le mode deux joueurs et le mode IA. */
       int mode_choisi = 0;
-      printf("  " GRAS CYAN "1." RESET " Deux joueurs\n");
-      printf("  " GRAS CYAN "2." RESET " Contre l'IA facile\n");
-      printf("  " GRAS CYAN "3." RESET " Contre l'IA moyenne\n");
-      printf("  " GRAS CYAN "4." RESET " Contre l'IA difficile\n");
-      printf("  " GRAS CYAN "5." RESET " Contre l'IA expert\n");
 
-      if (!lire_int("Mode : ", &mode_choisi))
+      while (1) {
+        afficher_logo("Nouvelle partie");
+
+        /* Le joueur choisit entre le mode deux joueurs et le mode IA. */
+        printf("  " GRAS CYAN "1." RESET " Deux joueurs\n");
+        printf("  " GRAS CYAN "2." RESET " Contre l'IA facile\n");
+        printf("  " GRAS CYAN "3." RESET " Contre l'IA moyenne\n");
+        printf("  " GRAS CYAN "4." RESET " Contre l'IA difficile\n");
+        printf("  " GRAS CYAN "5." RESET " Contre l'IA expert\n");
+
+        if (!lire_int("Mode : ",
+                      &mode_choisi)) // Lire le choix de l'utilisateur
+        {
+          if (feof(stdin)) // Fin d'entree, ctrl+D ou ctrl+Z
+            break;
+          afficher_message_compte_a_rebours(
+              ROUGE "Choix invalide. Veuillez réessayer." RESET, 2);
+          choix = 0;
+          continue;
+        }
         break;
+      }
 
       Partie p;
       // Verification du choix du mode et initialisation de la partie
@@ -117,10 +129,12 @@ void afficher_menu(void) {
 
         // On initialise la partie
         if (initialiser_partie(&p, mode, &perso) != 0)
-          printf(ROUGE "Attention : sauvegarde impossible, la partie ne sera "
-                       "pas enregistrée.\n" RESET);
+          afficher_message_compte_a_rebours(
+              ROUGE "Attention : sauvegarde impossible, la partie ne sera pas "
+                    "enregistrée.\n" RESET,
+              2);
 
-        afficher_grille_sans_clear(&p.personnalisation);
+        afficher_grille(&p.personnalisation);
 
         if (mode_choisi == 1)
           deux_joueurs(&p);
@@ -147,7 +161,7 @@ void afficher_menu(void) {
         if (p.etat == 3)
           relancer_partie(&p);
         else
-          afficher_resultat(p); /* partie finie : on affiche seulement */
+          afficher_resultat(&p); /* partie finie : on affiche seulement */
       }
       break;
     }

@@ -46,7 +46,7 @@ void afficher_statistiques_joueurs(void) {
   StatistiquesMode ia_moyenne = {0, 0, 0, 0};
   StatistiquesMode ia_difficile = {0, 0, 0, 0};
   StatistiquesMode ia_expert = {0, 0, 0, 0};
-  struct dirent *entree;
+  const struct dirent *entree;
   char grille_precedente[TAILLE_GRILLE][TAILLE_GRILLE];
   int fichiers_ignores = 0;
 

@@ -5,25 +5,37 @@
 #include <stdio.h>
 #include <string.h>
 
-void afficher_resultat(Partie partie) {
+void afficher_resultat(const Partie *partie) {
   char messages_victoire[2][256];
 
-  for (int i = 0; i < 2; i++) {
-    snprintf(messages_victoire[i], sizeof(messages_victoire[i]),
-             VERT "%s %s" RESET, partie.personnalisation.joueurs[i].pseudo,
-             partie.personnalisation.joueurs[i].message_victoire);
+  /* Vérifie que le pointeur vers la partie est valide. */
+  if (partie == NULL) {
+    return;
   }
 
-  const char *messages[] = {JAUNE_CLAIR "Match nul !" RESET,
-                            messages_victoire[0], messages_victoire[1],
-                            VERT "L'IA a gagné !" RESET};
+  /* Construit les messages de victoire personnalisés des joueurs. */
+  for (int i = 0; i < 2; i++) {
+    snprintf(messages_victoire[i], sizeof(messages_victoire[i]),
+             VERT "%s %s" RESET, partie->personnalisation.joueurs[i].pseudo,
+             partie->personnalisation.joueurs[i].message_victoire);
+  }
 
-  int result = partie.etat;
+  int result = partie->etat;
 
+  /* Vérifie que le résultat correspond à un état connu. */
   if (result >= 0 && result <= 2) {
-    // Si le résultat est 2 et qu'on est en mode != "2j" on affiche autre chose
-    if (result == 2 && strcmp(partie.mode, "2j") != 0)
-      result = 3; // On change le résultat pour afficher le message de l'IA
+    /* Si le joueur 2 gagne contre l'IA, affiche le message de l'IA. */
+    if (result == 2 && strcmp(partie->mode, "2j") != 0) {
+      result = 3;
+    }
+
+    /* Messages associés aux différents résultats :
+     * 0 = match nul ; 1 = victoire joueur 1 ;
+     * 2 = victoire joueur 2 ; 3 = victoire de l'IA. */
+    const char *messages[] = {JAUNE_CLAIR "Match nul !" RESET,
+                              messages_victoire[0], messages_victoire[1],
+                              VERT "L'IA a gagné !" RESET};
+
     afficher_message_compte_a_rebours(messages[result], 60);
   }
 }
@@ -36,7 +48,7 @@ static int ligne_gagnante(char a, char b, char c) {
 
 /* Retourne : 1 ou 2 = victoire du joueur correspondant, 0 = match nul (grille
  * pleine, pas de gagnant),3= partie en cours */
-int verifier_reussite(char board[3][3], int tour, int nb_coups) {
+int verifier_reussite(const char board[3][3], int tour, int nb_coups) {
   for (int i = 0; i < 3; i++) {
     /* Lignes */
     if (ligne_gagnante(board[i][0], board[i][1], board[i][2]))

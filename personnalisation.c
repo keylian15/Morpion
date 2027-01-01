@@ -409,7 +409,7 @@ void modifier_couleur(Couleur *c) {
 
 void modifier_pseudo(ConfigJoueur *joueur) {
   char pseudo[32];
-  char *message = "\nNouveau pseudo " FAIBLE GRIS "(0 : retour): " RESET;
+  const char *message = "\nNouveau pseudo " FAIBLE GRIS "(0 : retour): " RESET;
 
   while (1) {
     if (!lire_chaine(message, pseudo, sizeof(pseudo))) {
@@ -435,14 +435,14 @@ void modifier_pseudo(ConfigJoueur *joueur) {
 }
 
 void modifier_message_victoire(ConfigJoueur *joueur) {
-  char message_victoire[128];
-  char *message =
+  char message_victoire[128] = "";
+  const char *message =
       "\nNouveau message de victoire " FAIBLE GRIS "(0 : retour): " RESET;
 
   while (1) {
     if (!lire_chaine(message, message_victoire, sizeof(message_victoire))) {
       if (feof(stdin)) { /* Fin d'entree, Ctrl+D ou Ctrl+Z */
-        break;
+        return;
       }
 
       afficher_message_compte_a_rebours(
@@ -496,9 +496,9 @@ void modifier_caractere(char *caractere, char interdit) {
 void menu_personnalisation_plateau(StylePlateau *p) {
   int choix = 0;
   const char *message = "  " GRAS CYAN "1." RESET " Caractère horizontal\n"
-                        "  " GRAS CYAN "2." RESET " Couleur horizontal\n"
+                        "  " GRAS CYAN "2." RESET " Couleur horizontale\n"
                         "  " GRAS CYAN "3." RESET " Caractère vertical\n"
-                        "  " GRAS CYAN "4." RESET " Couleur vertical\n"
+                        "  " GRAS CYAN "4." RESET " Couleur verticale\n"
                         "  " GRAS CYAN "5." RESET " Caractère croisement\n"
                         "  " GRAS CYAN "6." RESET " Couleur croisement\n"
                         "  " GRAS CYAN "0." RESET " Retour\n"

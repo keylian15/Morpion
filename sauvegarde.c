@@ -27,7 +27,7 @@ int generer_id(char *id, size_t taille) {
   char base[32];
   char chemin[64];
   time_t t = time(NULL);
-  struct tm *tm = localtime(&t);
+  const struct tm *tm = localtime(&t);
 
   /* Date et heure formatees : le tri alphabetique = tri chronologique */
   if (tm == NULL || strftime(base, sizeof(base), "%Y%m%d_%H%M%S", tm) == 0)
@@ -98,7 +98,7 @@ int derniere_partie(char *id, size_t taille) {
     return -1; /* dossier absent : aucune partie */
 
   char cand[64]; /* nom candidat, sans l'extension */
-  struct dirent *e;
+  const struct dirent *e;
   id[0] = '\0'; /* vide = rien trouve pour l'instant */
 
   while ((e = readdir(d)) != NULL) {
