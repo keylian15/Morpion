@@ -306,7 +306,7 @@ void jouer_ia_difficile(char symbole, int *ligne, int *colonne) {
   }
 
   int index_choisi;
-  if (rand() % 100 < 70 || nombre_autres == 0)
+  if (rand() % 100 < 90 || nombre_autres == 0)
     index_choisi = meilleurs_coups[rand() % nombre_meilleurs];
   else
     index_choisi = autres_coups[rand() % nombre_autres];
