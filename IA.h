@@ -73,8 +73,8 @@ int calculer_score_minimax(char plateau[TAILLE_GRILLE][TAILLE_GRILLE],
 /**
  * @brief Fait jouer l'IA au niveau difficile.
  *
- * Évalue les coups légaux avec Minimax. Dans environ 70 % des cas, choisit
- * aléatoirement parmi les coups au meilleur score ; dans les 30 % restants,
+ * Évalue les coups légaux avec Minimax. Dans environ 90 % des cas, choisit
+ * aléatoirement parmi les coups au meilleur score ; dans les 10 % restants,
  * choisit parmi les autres coups légaux pour laisser une chance au joueur.
  * S'il n'existe aucun coup moins bon, choisit tout de même un meilleur coup.
  *
